@@ -621,6 +621,30 @@
         });
     }
 
+    async function sendWelcomeEmail(userData) {
+        // Credenciales oficiales EmailJS (Registro)
+        const SERVICE_ID = 'service_8t635on';
+        const TEMPLATE_ID = 'template_i3werag';
+        const PUBLIC_KEY = 'GpOf2hkA6fXDN8t2p';
+
+        try {
+            const templateParams = {
+                to_name: userData.nombre,
+                to_email: userData.email,
+                to_username: userData.username
+            };
+            
+            if (typeof emailjs !== 'undefined') {
+                await emailjs.send(SERVICE_ID, TEMPLATE_ID, templateParams, { publicKey: PUBLIC_KEY });
+                console.log('Correo de bienvenida enviado exitosamente via EmailJS.');
+            } else {
+                console.warn('EmailJS no está definido. Asegúrate de incluir el script en el HTML.');
+            }
+        } catch (error) {
+            console.error('Error al enviar el correo de EmailJS:', error);
+        }
+    }
+
     function initializeAuthForms() {
         const loginForms = document.querySelectorAll('form#loginForm');
         loginForms.forEach((form) => {
@@ -657,7 +681,7 @@
         registerForms.forEach((form) => {
             if (form.dataset.bound === '1') return;
             form.dataset.bound = '1';
-            form.addEventListener('submit', function (e) {
+            form.addEventListener('submit', async function (e) {
                 e.preventDefault();
                 const inputs = Array.from(form.querySelectorAll('input')).filter((i) => i.type !== 'checkbox');
                 const checks = form.querySelectorAll('input[type="checkbox"]');
@@ -691,6 +715,8 @@
                     if (submitBtn) submitBtn.disabled = false;
                     return;
                 }
+
+                await sendWelcomeEmail(payload);
 
                 showMessage('Registro completado. Sesion activa.', 'success');
                 window.location.href = 'mi-cuenta.html';

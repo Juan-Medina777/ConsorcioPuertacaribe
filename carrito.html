@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,16 +8,20 @@
   <title>Carrito de Compra - Puerta Caribe</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Open+Sans:wght@400;600&display=swap"
+    rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body>
 
   <!-- NAVBAR -->
   <header class="navbar">
     <div class="logo-container">
       <a href="landing.html">
-        <div class="logo-icon"><img src="assets/logos/logosimple.png" alt="Puerta Caribe Logo" style="height: 100%; width: auto;"></div>
+        <div class="logo-icon"><img src="assets/logos/logosimple.png" alt="Puerta Caribe Logo"
+            style="height: 100%; width: auto;"></div>
       </a>
     </div>
 
@@ -53,10 +58,10 @@
   <!-- CONTENIDO CARRITO -->
   <section class="carrito-content">
     <div class="carrito-container">
-      
+
       <!-- Columna izquierda -->
       <div class="carrito-main">
-        
+
         <!-- Dirección de entrega -->
         <div class="carrito-section">
           <div class="carrito-section-header">
@@ -93,14 +98,15 @@
           <div class="carrito-section-header">
             <span class="section-title">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="#00A8E8" stroke="none">
-                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                <path
+                  d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
               </svg>
               MÉTODOS DE PAGO
             </span>
           </div>
           <div class="carrito-section-body">
             <p class="metodos-label">MÉTODOS DISPONIBLES</p>
-            
+
             <div class="metodo-pago">
               <span class="metodo-nombre">EFECTIVO</span>
               <label class="toggle-switch">
@@ -108,7 +114,7 @@
                 <span class="toggle-slider"></span>
               </label>
             </div>
-            
+
             <div class="metodo-pago">
               <span class="metodo-nombre">OTRO MÉTODO</span>
               <label class="toggle-switch">
@@ -166,7 +172,9 @@
   <footer class="footer">
     <div class="footer-content">
       <div class="footer-section footer-disclaimer">
-        <p>CADA EXPERIENCIA, ACTIVIDAD O SERVICIO PUBLICADO EN LA PLATAFORMA ES OPERADO DIRECTAMENTE POR TERCEROS, PREVIAMENTE VERIFICADOS, Y CUENTA CON EL RESPALDO INSTITUCIONAL Y LA VALIDACIÓN DE CALIDAD DE LAS ENTIDADES TURÍSTICAS Y CULTURALES DE BARRANQUILLA Y EL DEPARTAMENTO DEL ATLÁNTICO.</p>
+        <p>CADA EXPERIENCIA, ACTIVIDAD O SERVICIO PUBLICADO EN LA PLATAFORMA ES OPERADO DIRECTAMENTE POR TERCEROS,
+          PREVIAMENTE VERIFICADOS, Y CUENTA CON EL RESPALDO INSTITUCIONAL Y LA VALIDACIÓN DE CALIDAD DE LAS ENTIDADES
+          TURÍSTICAS Y CULTURALES DE BARRANQUILLA Y EL DEPARTAMENTO DEL ATLÁNTICO.</p>
       </div>
 
       <div class="footer-section">
@@ -190,53 +198,54 @@
     </div>
   </footer>
 
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <script src="js/script.js"></script>
   <script>
     // Lógica del carrito de compra
     const CarritoService = {
       CART_KEY: 'puertacaribe_carrito',
 
-      getCart: function() {
+      getCart: function () {
         const cart = localStorage.getItem(this.CART_KEY);
         return cart ? JSON.parse(cart) : [];
       },
 
-      saveCart: function(cart) {
+      saveCart: function (cart) {
         localStorage.setItem(this.CART_KEY, JSON.stringify(cart));
       },
 
-      addItem: function(item) {
+      addItem: function (item) {
         const cart = this.getCart();
         const existingIndex = cart.findIndex(i => i.id === item.id);
-        
+
         if (existingIndex >= 0) {
           cart[existingIndex].cantidad += 1;
         } else {
           cart.push({ ...item, cantidad: 1 });
         }
-        
+
         this.saveCart(cart);
         this.updateUI();
       },
 
-      removeItem: function(itemId) {
+      removeItem: function (itemId) {
         let cart = this.getCart();
         cart = cart.filter(i => i.id !== itemId);
         this.saveCart(cart);
         this.updateUI();
       },
 
-      clearCart: function() {
+      clearCart: function () {
         localStorage.removeItem(this.CART_KEY);
         this.updateUI();
       },
 
-      getTotal: function() {
+      getTotal: function () {
         const cart = this.getCart();
         return cart.reduce((total, item) => total + (item.precio * item.cantidad), 0);
       },
 
-      updateUI: function() {
+      updateUI: function () {
         const cart = this.getCart();
         const listaProductos = document.getElementById('listaProductos');
         const productosCount = document.getElementById('productosCount');
@@ -271,24 +280,59 @@
     };
 
     // Inicializar UI del carrito
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
       CarritoService.updateUI();
+
+      // Función para enviar correo de confirmación de pedido
+      async function sendOrderConfirmationEmail(user, cart) {
+        const SERVICE_ID = 'service_8t635on';
+        const TEMPLATE_ID = 'template_ltoh4yf';
+        const PUBLIC_KEY = 'GpOf2hkA6fXDN8t2p';
+
+        try {
+          // Transformar el array en una cadena de texto amigable "2x Hotel ($200) / 1x Tour ($50)"
+          const orderList = cart.map(item => `${item.cantidad}x ${item.nombre} ($${item.precio * item.cantidad})`).join(' / ');
+
+          const templateParams = {
+            to_name: user.nombre, // Sacado de AuthService
+            to_email: user.email, // Sacado de AuthService
+            resumen_orden: orderList, // Lista de productos
+            precio_total: CarritoService.getTotal() // Opcional pero útil
+          };
+
+          if (typeof emailjs !== 'undefined') {
+            await emailjs.send(SERVICE_ID, TEMPLATE_ID, templateParams, { publicKey: PUBLIC_KEY });
+            console.log('Correo de confirmación enviado exitosamente.');
+          } else {
+            console.warn('EmailJS no está definido. Recuerda importar el script en el HTML.');
+          }
+        } catch (error) {
+          console.error('Error enviando el correo de confirmación:', error);
+          alert('Advertencia: Ocurrió un problema al enviar tu correo de confirmación, pero el pedido ha seguido su curso normal.');
+        }
+      }
 
       // Botón confirmar pedido
       const confirmarBtn = document.getElementById('confirmarPedido');
       if (confirmarBtn) {
-        confirmarBtn.addEventListener('click', function() {
+        confirmarBtn.addEventListener('click', async function () {
           const cart = CarritoService.getCart();
           if (cart.length === 0) {
             alert('El carrito está vacío');
             return;
           }
-          
+
           if (!AuthService.isAuthenticated()) {
             alert('Debes iniciar sesión para confirmar tu pedido');
             window.location.href = 'perfil.html';
             return;
           }
+
+          // Obtener los datos del usuario logueado
+          const sessionUser = AuthService.getSession();
+
+          // Enviar el correo electrónico
+          await sendOrderConfirmationEmail(sessionUser, cart);
 
           // Simular confirmación
           alert('¡Pedido confirmado! Te contactaremos pronto.');
@@ -299,7 +343,7 @@
       // Agregar cupón
       const agregarCupon = document.getElementById('agregarCupon');
       if (agregarCupon) {
-        agregarCupon.addEventListener('click', function(e) {
+        agregarCupon.addEventListener('click', function (e) {
           e.preventDefault();
           const cupon = prompt('Ingresa tu código de cupón:');
           if (cupon) {
@@ -311,7 +355,7 @@
       // Cambiar dirección de entrega
       const cambiarDireccion = document.querySelector('.section-action');
       if (cambiarDireccion) {
-        cambiarDireccion.addEventListener('click', function(e) {
+        cambiarDireccion.addEventListener('click', function (e) {
           e.preventDefault();
           const nuevaDireccion = prompt('Ingresa tu nueva dirección de entrega:', 'CLL X#XX-XX');
           if (nuevaDireccion) {
@@ -326,7 +370,7 @@
       // Agregar tarjeta de crédito/débito
       const agregarTarjeta = document.querySelector('.btn-agregar-tarjeta');
       if (agregarTarjeta) {
-        agregarTarjeta.addEventListener('click', function(e) {
+        agregarTarjeta.addEventListener('click', function (e) {
           e.preventDefault();
           alert('Agregar tarjeta\n\nEsta funcionalidad estará disponible próximamente.\n\nPor ahora puedes seleccionar pago en efectivo.');
         });
@@ -334,4 +378,5 @@
     });
   </script>
 </body>
+
 </html>
