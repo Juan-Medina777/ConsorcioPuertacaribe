@@ -52,16 +52,21 @@
     </div>
     <div class="agenda-hero-overlay"></div>
     <div class="agenda-hero-content">
-      <h1>Descubre los Eventos Culturales</h1>
-      <p>Explora el calendario completo de experiencias y actividades turísticas en Barranquilla</p>
+      <h1>Agenda cultural</h1>
+      <p>Encuentra eventos verificados, filtra por fecha y ubicación, y arma tu plan en minutos.</p>
+
+      <div class="agenda-hero-actions">
+        <a href="#agenda-cultural" class="landing-cta">Ver calendario</a>
+        <a href="descubre.html?categoria=eventos" class="landing-cta landing-cta-secondary">Explorar eventos</a>
+      </div>
     </div>
   </section>
 
   <!-- AGENDA CULTURAL -->
-  <section class="agenda-cultural">
+  <section class="agenda-cultural" id="agenda-cultural">
     <div class="agenda-wrapper">
-      <h2>AGENDA CULTURAL</h2>
-      <p class="agenda-subtitle">CALENDARIO DE EVENTOS</p>
+      <h2>Calendario de eventos</h2>
+      <p class="agenda-subtitle">Programación y experiencias del Caribe</p>
 
       <!-- CALENDAR HEADER WITH CONTROLS -->
       <div class="calendar-header">
@@ -73,7 +78,7 @@
         <div class="calendar-header-actions">
           <div class="calendar-mode-toggle">
             <button class="calendar-mode-btn active" type="button" id="modeMonthBtn">Mes</button>
-            <button class="calendar-mode-btn" type="button" id="modeYearBtn">Ano</button>
+            <button class="calendar-mode-btn" type="button" id="modeYearBtn">Año</button>
           </div>
           <button class="btn-today">HOY</button>
         </div>
@@ -103,10 +108,15 @@
         </div>
 
         <div class="calendar-integrated-panel">
+          <div class="agenda-panel-intro">
+            <h3>Filtra tu plan</h3>
+            <p>Busca por palabra clave, fecha, ubicación o categoría.</p>
+          </div>
+
           <div class="filters-section">
             <input type="text" class="filter-search" placeholder="Buscar eventos...">
             <input type="date" class="filter-date" id="eventDateFilter">
-            <input type="text" class="filter-search" id="eventLocationFilter" placeholder="Filtrar por ubicacion...">
+            <input type="text" class="filter-search" id="eventLocationFilter" placeholder="Filtrar por ubicación...">
             <div class="filter-buttons">
               <button class="filter-badge">Todos</button>
               <button class="filter-badge">Música</button>
@@ -130,7 +140,7 @@
 
   <!-- POR QUE CONSULTAR -->
   <section class="por-que-consultar">
-    <h2>¿POR QUÉ CONSULTAR NUESTRA AGENDA?</h2>
+    <h2>¿Por qué consultar nuestra agenda?</h2>
 
     <div class="beneficios-agenda">
       <div class="beneficio-agenda">

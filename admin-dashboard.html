@@ -512,7 +512,7 @@
         <!-- Usuarios - Solo Admin/Dueño -->
         <section id="usuarios-section" class="admin-section admin-restricted" data-role="Admin,Dueño">
           <div class="admin-section-head">
-            <h2>Gestion de Usuarios</h2>
+            <h2>Gestión de Usuarios</h2>
           </div>
           <div id="usuariosTools" class="admin-section-tools"></div>
           <div id="usuariosGrid" class="admin-grid"></div>
@@ -521,7 +521,7 @@
         <!-- Hoteles - Solo Admin/Dueño -->
         <section id="hoteles-section" class="admin-section admin-restricted" data-role="Admin,Dueño">
           <div class="admin-section-head">
-            <h2>Gestion de Hoteles</h2>
+            <h2>Gestión de Hoteles</h2>
           </div>
           <div id="hotelesTools" class="admin-section-tools"></div>
           <div id="hotelesGrid" class="admin-grid"></div>
@@ -530,7 +530,7 @@
         <!-- Agencias - Solo Admin/Dueño -->
         <section id="agencias-section" class="admin-section admin-restricted" data-role="Admin,Dueño">
           <div class="admin-section-head">
-            <h2>Gestion de Agencias</h2>
+            <h2>Gestión de Agencias</h2>
           </div>
           <div id="agenciasTools" class="admin-section-tools"></div>
           <div id="agenciasGrid" class="admin-grid"></div>
@@ -539,7 +539,7 @@
         <!-- Eventos - Admin/Empleado/Dueño -->
         <section id="eventos-section" class="admin-section admin-restricted" data-role="Admin,Empleado,Dueño">
           <div class="admin-section-head">
-            <h2>Gestion de Eventos</h2>
+            <h2>Gestión de Eventos</h2>
           </div>
           <div id="eventosTools" class="admin-section-tools"></div>
           <div id="eventosGrid" class="admin-grid"></div>
@@ -566,7 +566,7 @@
         <!-- Reportes - Solo Admin/Dueño -->
         <section id="reportes-section" class="admin-section admin-restricted" data-role="Admin,Dueño">
           <div class="admin-section-head">
-            <h2>Reportes y Analisis</h2>
+            <h2>Reportes y Análisis</h2>
           </div>
           <div id="reportesTools" class="admin-section-tools"></div>
           <div class="admin-grid" id="reportesGrid"></div>
@@ -845,21 +845,21 @@
             return '<option value="' + zona + '"' + selected + '>' + zona.charAt(0).toUpperCase() + zona.slice(1) + '</option>';
           }).join('') +
           '</select></div>' +
-          '<div class="admin-field"><label>Categoria</label><select name="categoria" required>' +
+          '<div class="admin-field"><label>Categoría</label><select name="categoria" required>' +
           '<option value="hostal"' + ((record.tipo === 'hostal') ? ' selected' : '') + '>Hostal</option>' +
           '<option value="3"' + (starSelection === 3 ? ' selected' : '') + '>3 estrellas</option>' +
           '<option value="4"' + (starSelection === 4 ? ' selected' : '') + '>4 estrellas</option>' +
           '<option value="5"' + (starSelection === 5 ? ' selected' : '') + '>5 estrellas</option>' +
           '</select></div>' +
-          '<div class="admin-field"><label>Puntuacion (1-5)</label><select name="puntuacion" required>' +
+          '<div class="admin-field"><label>Puntuación (1-5)</label><select name="puntuacion" required>' +
           ['1', '2', '3', '4', '5'].map(function(v) {
             const selected = String(record.puntuacion || '4') === v ? ' selected' : '';
             return '<option value="' + v + '"' + selected + '>' + v + '</option>';
           }).join('') +
           '</select></div>' +
-          '<div class="admin-field"><label>Telefono</label><input name="telefono" value="' + escapeHtml(record.telefono || '') + '"></div>' +
+          '<div class="admin-field"><label>Teléfono</label><input name="telefono" value="' + escapeHtml(record.telefono || '') + '"></div>' +
           '<div class="admin-field"><label>Correo</label><input type="email" name="email" value="' + escapeHtml(record.email || '') + '"></div>' +
-          '<div class="admin-field admin-field-full"><label>Direccion</label><input name="direccion" value="' + escapeHtml(record.direccion || '') + '"></div>' +
+          '<div class="admin-field admin-field-full"><label>Dirección</label><input name="direccion" value="' + escapeHtml(record.direccion || '') + '"></div>' +
           '<div class="admin-field"><label>Precio desde</label><input name="precioDesde" value="' + escapeHtml(record.precioDesde || '$250.000') + '"></div>' +
           '<div class="admin-field"><label>Mensaje comercial</label><input name="destaque" value="' + escapeHtml(record.destaque || 'Alojamiento recomendado') + '"></div>' +
           '<div class="admin-field admin-field-full"><label>Ruta imagen</label><input name="imagen" value="' + escapeHtml(record.imagen || 'assets/imgs/servicios_turisticos_img.jpg') + '"></div>' +
@@ -881,8 +881,8 @@
           title,
           '<div class="admin-form-grid">' +
           '<div class="admin-field"><label>Nombre de agencia</label><input name="nombre" value="' + escapeHtml(record.nombre || '') + '" required></div>' +
-          '<div class="admin-field"><label>Especialidad</label><input name="especialidad" value="' + escapeHtml(record.especialidad || 'Asesoria de viaje') + '"></div>' +
-          '<div class="admin-field"><label>Telefono</label><input name="telefono" value="' + escapeHtml(record.telefono || '') + '"></div>' +
+          '<div class="admin-field"><label>Especialidad</label><input name="especialidad" value="' + escapeHtml(record.especialidad || 'Asesoría de viaje') + '"></div>' +
+          '<div class="admin-field"><label>Teléfono</label><input name="telefono" value="' + escapeHtml(record.telefono || '') + '"></div>' +
           '<div class="admin-field"><label>Correo</label><input type="email" name="email" value="' + escapeHtml(record.email || '') + '"></div>' +
           '<div class="admin-field admin-field-full"><label>Horario</label><input name="horario" value="' + escapeHtml(record.horario || '') + '"></div>' +
           '</div>',
@@ -903,12 +903,12 @@
           title,
           '<div class="admin-form-grid">' +
           '<div class="admin-field"><label>Nombre</label><input name="nombre" value="' + escapeHtml(record.nombre || '') + '" required></div>' +
-          '<div class="admin-field"><label>Categoria</label><input name="categoria" value="' + escapeHtml(record.categoria || 'Cultura') + '" required></div>' +
+          '<div class="admin-field"><label>Categoría</label><input name="categoria" value="' + escapeHtml(record.categoria || 'Cultura') + '" required></div>' +
           '<div class="admin-field"><label>Fecha</label><input type="date" name="fecha" value="' + escapeHtml(record.fecha || '') + '" required></div>' +
           '<div class="admin-field"><label>Hora</label><input type="time" name="hora" value="' + escapeHtml(record.hora || '18:00') + '"></div>' +
           '<div class="admin-field"><label>Lugar</label><input name="lugar" value="' + escapeHtml(record.lugar || '') + '" required></div>' +
-          '<div class="admin-field"><label>Ubicacion</label><input name="ubicacion" value="' + escapeHtml(record.ubicacion || 'Barranquilla') + '"></div>' +
-          '<div class="admin-field admin-field-full"><label>Descripcion</label><input name="descripcion" value="' + escapeHtml(record.descripcion || 'Evento local') + '"></div>' +
+          '<div class="admin-field"><label>Ubicación</label><input name="ubicacion" value="' + escapeHtml(record.ubicacion || 'Barranquilla') + '"></div>' +
+          '<div class="admin-field admin-field-full"><label>Descripción</label><input name="descripcion" value="' + escapeHtml(record.descripcion || 'Evento local') + '"></div>' +
           '</div>',
           submit
         );
@@ -1001,8 +1001,8 @@
           return '<article class="admin-card">' +
             '<h3>' + escapeHtml(hotel.nombre) + '</h3>' +
             '<p><strong>Zona:</strong> ' + escapeHtml(hotel.zona || 'N/D') + '</p>' +
-            '<p><strong>Categoria:</strong> ' + starsMarkup(hotel.tipo) + '</p>' +
-            '<p><strong>Direccion:</strong> ' + escapeHtml(hotel.direccion || 'N/D') + '</p>' +
+            '<p><strong>Categoría:</strong> ' + starsMarkup(hotel.tipo) + '</p>' +
+            '<p><strong>Dirección:</strong> ' + escapeHtml(hotel.direccion || 'N/D') + '</p>' +
             '<p><strong>Contacto:</strong> ' + escapeHtml((hotel.telefono || '-') + ' / ' + (hotel.email || '-')) + '</p>' +
             (can('hoteles.manage')
               ? '<div class="admin-card-actions">' +
@@ -1025,7 +1025,7 @@
           return '<article class="admin-card">' +
             '<h3>' + escapeHtml(agency.nombre) + '</h3>' +
             '<p><strong>Especialidad:</strong> ' + escapeHtml(agency.especialidad || 'General') + '</p>' +
-            '<p><strong>Telefono:</strong> ' + escapeHtml(agency.telefono || '-') + '</p>' +
+            '<p><strong>Teléfono:</strong> ' + escapeHtml(agency.telefono || '-') + '</p>' +
             '<p><strong>Correo:</strong> ' + escapeHtml(agency.email || '-') + '</p>' +
             (can('agencias.manage')
               ? '<div class="admin-card-actions">' +
@@ -1047,7 +1047,7 @@
         renderCards('eventosGrid', events, function(eventItem) {
           return '<article class="admin-card">' +
             '<h3>' + escapeHtml(eventItem.nombre) + '</h3>' +
-            '<p><strong>Categoria:</strong> ' + escapeHtml(eventItem.categoria || '-') + '</p>' +
+            '<p><strong>Categoría:</strong> ' + escapeHtml(eventItem.categoria || '-') + '</p>' +
             '<p><strong>Fecha:</strong> ' + escapeHtml((eventItem.fecha || '-') + ' ' + (eventItem.hora || '')) + '</p>' +
             '<p><strong>Lugar:</strong> ' + escapeHtml(eventItem.lugar || '-') + '</p>' +
             '<div class="admin-card-actions">' +
@@ -1108,7 +1108,7 @@
           return '<article class="admin-card">' +
             '<h3>' + escapeHtml(item.nombre || 'Sin nombre') + '</h3>' +
             '<p><strong>Correo:</strong> ' + escapeHtml(item.email || '-') + '</p>' +
-            '<p><strong>Telefono:</strong> ' + escapeHtml(item.telefono || '-') + '</p>' +
+            '<p><strong>Teléfono:</strong> ' + escapeHtml(item.telefono || '-') + '</p>' +
             '<p><strong>Tema:</strong> ' + escapeHtml(item.tema || '-') + '</p>' +
             '<p><strong>Estado:</strong> ' + escapeHtml(item.status || 'Pendiente') + '</p>' +
             '<p><strong>Mensaje:</strong> ' + escapeHtml(item.mensaje || '-') + '</p>' +
@@ -1142,8 +1142,8 @@
 
         const reportRows = [
           { icon: iconSvg('chart'), title: 'Usuarios por rol', text: Object.keys(byRole).map(function(role) { return role + ': ' + byRole[role]; }).join(' | ') || 'Sin datos.' },
-          { icon: iconSvg('hotel'), title: 'Oferta turistica', text: hotels.length + ' hoteles, ' + agencies.length + ' agencias y ' + events.length + ' eventos registrados.' },
-          { icon: iconSvg('message'), title: 'Gestion de solicitudes', text: attended + ' atendidas y ' + pending + ' pendientes.' },
+          { icon: iconSvg('hotel'), title: 'Oferta turística', text: hotels.length + ' hoteles, ' + agencies.length + ' agencias y ' + events.length + ' eventos registrados.' },
+          { icon: iconSvg('message'), title: 'Gestión de solicitudes', text: attended + ' atendidas y ' + pending + ' pendientes.' },
         ];
 
         renderCards('reportesGrid', reportRows, function(row) {
@@ -1192,7 +1192,7 @@
 
       function handleUserCardAction(action, id) {
         if (!can('usuarios.manage')) {
-          showMessage('Tu rol no tiene permisos para esta accion.', 'error');
+          showMessage('Tu rol no tiene permisos para esta acción.', 'error');
           return;
         }
         const users = LocalDB.getUsers();
@@ -1203,7 +1203,7 @@
         if (action === 'usuario-role') {
           const nextRole = promptField('Nuevo rol para ' + user.username + ' (Usuario, Empleado, Admin, Dueño)', user.role || 'Usuario', true);
           if (!nextRole || !allowedRoles.includes(nextRole)) {
-            showMessage('Rol invalido.', 'error');
+            showMessage('Rol inválido.', 'error');
             return;
           }
           user.role = nextRole;
@@ -1217,7 +1217,7 @@
         if (action === 'usuario-perms') {
           const current = permissionsToText(user.customPermissions);
           const input = promptField(
-            'Permisos extra para ' + user.username + ' (coma separada). Deja vacio para quitar todos.\nOpciones: ' + PERMISSION_CATALOG.join(', '),
+            'Permisos extra para ' + user.username + ' (coma separada). Deja vacío para quitar todos.\nOpciones: ' + PERMISSION_CATALOG.join(', '),
             current === 'Sin permisos extra' ? '' : current,
             false
           );
@@ -1255,7 +1255,7 @@
         }
       }
 
-      function handleHotelsTools(action) {
+      function handleHotelSubmit(mode) {
         if (!can('hoteles.manage')) {
           showMessage('Tu rol no tiene permisos para administrar hoteles.', 'error');
           return;
@@ -1369,7 +1369,7 @@
         const categoria = String(fd.get('categoria') || '').trim();
         const puntuacion = String(fd.get('puntuacion') || '').trim();
         if (!nombre || !zona || !categoria) {
-          showMessage('Completa nombre, zona y categoria.', 'error');
+          showMessage('Completa nombre, zona y categoría.', 'error');
           return;
         }
 
@@ -1418,7 +1418,7 @@
 
         const payload = {
           nombre: nombre,
-          especialidad: String(fd.get('especialidad') || '').trim() || 'Asesoria de viaje',
+          especialidad: String(fd.get('especialidad') || '').trim() || 'Asesoría de viaje',
           telefono: String(fd.get('telefono') || '').trim(),
           email: String(fd.get('email') || '').trim(),
           horario: String(fd.get('horario') || '').trim(),

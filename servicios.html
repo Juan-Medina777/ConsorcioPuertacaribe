@@ -52,69 +52,168 @@
     </div>
     <div class="servicios-banner-overlay"></div>
     <div class="servicios-banner-content">
-      <h1>SERVICIOS TURÍSTICOS</h1>
-      <p>Encuentra información, orientación y apoyo para planificar tu visita a Barranquilla y el Atlántico</p>
+      <h1>Servicios turísticos</h1>
+      <p>Hoteles, agencias y canales de atención para planear tu visita a Barranquilla y el Atlántico.</p>
+      <div class="landing-cta-row servicios-cta-row">
+        <a href="#hoteles" class="landing-cta">Explorar hoteles</a>
+        <a href="#agencias" class="landing-cta landing-cta-secondary">Ver agencias</a>
+        <a href="#contacto" class="landing-cta landing-cta-secondary">Contactar asesor</a>
+      </div>
     </div>
   </section>
 
-  <section class="dynamic-section">
+  <section class="servicios-highlights" aria-hidden="true">
+    <div class="servicios-wrapper">
+      <div class="servicios-highlights-grid">
+        <article class="servicios-highlight">
+          <div class="servicios-highlight-media">
+            <img src="assets/imgs/barranquilla_caribe/bq_caribe_01_kiq2TSTeH0o.jpg" alt="Barranquilla">
+          </div>
+          <div class="servicios-highlight-body">
+            <div class="servicios-highlight-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+            </div>
+            <h3>Ubica tu estadía</h3>
+            <p>Filtra por zona y tipo para encontrar opciones con referencia local.</p>
+          </div>
+        </article>
+
+        <article class="servicios-highlight">
+          <div class="servicios-highlight-media">
+            <img src="assets/imgs/barranquilla_caribe/bq_caribe_02_gdtcSQi7B1E.jpg" alt="Experiencias culturales">
+          </div>
+          <div class="servicios-highlight-body">
+            <div class="servicios-highlight-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+              </svg>
+            </div>
+            <h3>Conecta con expertos</h3>
+            <p>Agencias registradas con especialidades para armar tu itinerario.</p>
+          </div>
+        </article>
+
+        <article class="servicios-highlight">
+          <div class="servicios-highlight-media">
+            <img src="assets/imgs/barranquilla_caribe/bq_caribe_03_d-0GeId5czM.jpg" alt="Caribe colombiano">
+          </div>
+          <div class="servicios-highlight-body">
+            <div class="servicios-highlight-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.86 19.86 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.86 19.86 0 0 1 2.08 4.18 2 2 0 0 1 4.06 2h3a2 2 0 0 1 2 1.72c.12.81.3 1.6.54 2.36a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.72-1.06a2 2 0 0 1 2.11-.45c.76.24 1.55.42 2.36.54A2 2 0 0 1 22 16.92z"></path>
+              </svg>
+            </div>
+            <h3>Atención al viajero</h3>
+            <p>Canales con horarios para orientarte antes y durante tu visita.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="dynamic-section" id="atencion">
     <div class="dynamic-wrapper">
-      <h2>ATENCION AL VIAJERO</h2>
-      <p class="dynamic-subtitle">Telefonos, correos y horarios de atencion disponibles</p>
-      <div class="dynamic-grid" id="canalesAtencion"></div>
+      <h2>Atención al viajero</h2>
+      <p class="dynamic-subtitle">Teléfonos, correos y horarios para orientarte antes y durante tu visita.</p>
+      <div class="servicios-split">
+        <div class="servicios-split-media" aria-hidden="true">
+          <img src="assets/imgs/desc_barranquilla.png" alt="Barranquilla">
+        </div>
+        <div class="servicios-split-content">
+          <div class="dynamic-grid" id="canalesAtencion"></div>
+        </div>
+      </div>
     </div>
   </section>
 
   <!-- HOTELES Y ALOJAMIENTO -->
-  <section class="servicios-busqueda">
+  <section class="servicios-busqueda" id="hoteles">
     <div class="servicios-wrapper">
-      <h2>HOTELES Y ALOJAMIENTO</h2>
-      <p class="dynamic-subtitle servicios-subtitle">Filtra en tiempo real por zona y tipo. Vista comercial con imagenes referenciales.</p>
-      
-      <form class="servicios-form">
-        <div class="form-group">
-          <label for="zona">ZONA</label>
-          <select id="zona" name="zona">
-            <option value="">Todas las zonas</option>
-            <option value="centro">Centro</option>
-            <option value="norte">Zona Norte</option>
-            <option value="sur">Zona Sur</option>
-            <option value="playa">Zona Playa</option>
-          </select>
+      <div class="hoteles-header">
+        <div>
+          <h2>Hoteles y alojamiento</h2>
+          <p class="dynamic-subtitle servicios-subtitle">Filtra en tiempo real por zona y tipo. Vista comercial con imágenes referenciales.</p>
         </div>
-
-        <div class="form-group">
-          <label for="tipo">TIPO</label>
-          <select id="tipo" name="tipo">
-            <option value="">Todos los tipos</option>
-            <option value="5estrellas">5 Estrellas</option>
-            <option value="4estrellas">4 Estrellas</option>
-            <option value="3estrellas">3 Estrellas</option>
-            <option value="hostal">Hostal</option>
-          </select>
+        <div class="hoteles-header-badges" aria-hidden="true">
+          <span class="hoteles-badge">Filtrado instantáneo</span>
+          <span class="hoteles-badge hoteles-badge-secondary">Selección local</span>
         </div>
+      </div>
 
-        <button type="submit" class="btn-buscar">BUSCAR</button>
-      </form>
+      <div class="hoteles-layout">
+        <aside class="hoteles-panel">
+          <div class="hoteles-panel-head">
+            <h3>Encuentra tu hotel</h3>
+            <p>Elige una zona y el tipo de alojamiento para ver opciones disponibles.</p>
+          </div>
 
-      <div class="dynamic-grid" id="hotelesResultados"></div>
-      <p class="dynamic-empty" id="hotelesEmpty" hidden>No se encontraron hoteles con esos criterios.</p>
+          <form class="servicios-form" aria-label="Filtros de hoteles">
+            <div class="form-group">
+              <label for="zona">ZONA</label>
+              <select id="zona" name="zona">
+                <option value="">Todas las zonas</option>
+                <option value="centro">Centro</option>
+                <option value="norte">Zona Norte</option>
+                <option value="sur">Zona Sur</option>
+                <option value="playa">Zona Playa</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="tipo">TIPO</label>
+              <select id="tipo" name="tipo">
+                <option value="">Todos los tipos</option>
+                <option value="5estrellas">5 Estrellas</option>
+                <option value="4estrellas">4 Estrellas</option>
+                <option value="3estrellas">3 Estrellas</option>
+                <option value="hostal">Hostal</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn-buscar">BUSCAR</button>
+          </form>
+
+          <div class="hoteles-panel-foot" aria-hidden="true">
+            <p>Tip: usa <strong>Zona Norte</strong> para opciones cerca de centros comerciales y restaurantes.</p>
+          </div>
+        </aside>
+
+        <div class="hoteles-results">
+          <div class="hoteles-results-head" aria-hidden="true">
+            <h3>Resultados</h3>
+            <p>Tarifas de referencia y hoteles recomendados.</p>
+          </div>
+
+          <div class="dynamic-grid" id="hotelesResultados"></div>
+          <p class="dynamic-empty" id="hotelesEmpty" hidden>No se encontraron hoteles con esos criterios.</p>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="dynamic-section">
+  <section class="dynamic-section" id="agencias">
     <div class="dynamic-wrapper">
-      <h2>AGENCIAS DE VIAJE REGISTRADAS</h2>
-      <p class="dynamic-subtitle">Directorio local con elementos visuales y contacto de referencia</p>
-      <div class="dynamic-grid" id="agenciasGrid"></div>
+      <h2>Agencias de viaje registradas</h2>
+      <p class="dynamic-subtitle">Directorio local con datos de contacto y especialidades.</p>
+      <div class="servicios-split servicios-split-reverse">
+        <div class="servicios-split-media" aria-hidden="true">
+          <img src="assets/imgs/turismo_sostnibleimg1.png" alt="Turismo en Barranquilla">
+        </div>
+        <div class="servicios-split-content">
+          <div class="dynamic-grid" id="agenciasGrid"></div>
+        </div>
+      </div>
     </div>
   </section>
 
   <!-- RESERVAS Y ASESORÍA TURÍSTICA -->
-  <section class="servicios-asesoria">
+  <section class="servicios-asesoria" id="contacto">
     <div class="servicios-wrapper">
-      <h2>FORMULARIO DE CONTACTO</h2>
-      <p class="dynamic-subtitle servicios-subtitle">Si ya tienes sesion, autocompletamos tus datos para agilizar el proceso.</p>
+      <h2>Formulario de contacto</h2>
+      <p class="dynamic-subtitle servicios-subtitle">Si ya tienes sesión, autocompletamos tus datos para agilizar el proceso.</p>
 
       <form class="servicios-form-asesoria" id="contactoForm">
         <div class="form-group">
@@ -128,7 +227,7 @@
         </div>
 
         <div class="form-group">
-          <label for="contacto-telefono">TELEFONO</label>
+          <label for="contacto-telefono">TELÉFONO</label>
           <input type="tel" id="contacto-telefono" name="telefono" placeholder="+57 300 000 0000" required>
         </div>
 

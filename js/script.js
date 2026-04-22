@@ -114,6 +114,34 @@
         }
     }
 
+    function initializeOverlayDismiss() {
+        const modal = document.getElementById('loginModal');
+        const closeBtn = document.getElementById('closeModal');
+
+        const closeModal = () => {
+            if (!modal) return;
+            modal.classList.remove('active');
+        };
+
+        if (closeBtn) {
+            closeBtn.addEventListener('click', function (e) {
+                e.preventDefault();
+                closeModal();
+            });
+        }
+
+        if (modal) {
+            modal.addEventListener('click', function (e) {
+                if (e.target === modal) closeModal();
+            });
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape') return;
+            if (modal && modal.classList.contains('active')) closeModal();
+        });
+    }
+
     function writeStore(key, value) {
         localStorage.setItem(key, JSON.stringify(value));
     }
@@ -516,7 +544,7 @@
                     loginBtn.textContent = session.nombre || session.username;
                     loginBtn.href = 'mi-cuenta.html';
                 } else {
-                    loginBtn.textContent = 'Iniciar sesion';
+                    loginBtn.textContent = 'Iniciar sesión';
                     loginBtn.href = 'perfil.html';
                 }
             }
@@ -556,6 +584,65 @@
 
     function initializeNavigation() {
         const navLinks = document.querySelectorAll('.nav-links a');
+
+        const currentPath = (window.location.pathname || '').split('/').pop() || '';
+        navLinks.forEach((link) => {
+            const href = (link.getAttribute('href') || '').split('#')[0];
+            if (!href) return;
+            const normalizedHref = href.split('/').pop();
+            if (normalizedHref && normalizedHref === currentPath) {
+                link.classList.add('active');
+            }
+        });
+
+        const header = document.querySelector('header.navbar');
+        const navList = document.querySelector('.nav-links');
+        if (header && navList && !header.querySelector('.nav-toggle')) {
+            const toggle = document.createElement('button');
+            toggle.type = 'button';
+            toggle.className = 'nav-toggle';
+            toggle.setAttribute('aria-label', 'Abrir menú');
+            toggle.setAttribute('aria-expanded', 'false');
+
+            toggle.innerHTML = '<span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span>';
+
+            const actions = header.querySelector('.navbar-actions');
+            if (actions) {
+                header.insertBefore(toggle, actions);
+            } else {
+                header.appendChild(toggle);
+            }
+
+            const closeMenu = () => {
+                header.classList.remove('nav-open');
+                toggle.setAttribute('aria-expanded', 'false');
+                toggle.setAttribute('aria-label', 'Abrir menú');
+            };
+
+            toggle.addEventListener('click', function () {
+                const isOpen = header.classList.toggle('nav-open');
+                toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                toggle.setAttribute('aria-label', isOpen ? 'Cerrar menú' : 'Abrir menú');
+            });
+
+            window.addEventListener('resize', function () {
+                if (window.innerWidth > 1024) closeMenu();
+            });
+
+            navLinks.forEach((link) => {
+                link.addEventListener('click', function () {
+                    if (header.classList.contains('nav-open')) closeMenu();
+                });
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key !== 'Escape') return;
+                if (header.classList.contains('nav-open')) {
+                    closeMenu();
+                }
+            });
+        }
+
         navLinks.forEach((link) => {
             link.addEventListener('click', function (e) {
                 const href = this.getAttribute('href') || '';
@@ -615,7 +702,7 @@
             btn.addEventListener('click', function (e) {
                 e.preventDefault();
                 AuthService.logout();
-                showMessage('Sesion cerrada correctamente.', 'success');
+                showMessage('Sesión cerrada correctamente.', 'success');
                 window.setTimeout(() => { window.location.href = 'index.html'; }, 500);
             });
         });
@@ -847,6 +934,52 @@
         return item.imagen || 'assets/imgs/servicios_turisticos_img.jpg';
     }
 
+    function initializeDescubreEvents() {
+        const grid = document.getElementById('eventosTuristicosGrid');
+        if (!grid) return;
+
+        const filtersBox = document.getElementById('eventosFilters');
+        const all = LocalDB.getEvents();
+        const categories = ['Todos'].concat(Array.from(new Set(all.map((e) => e.categoria))));
+        let activeCategory = 'Todos';
+
+        if (filtersBox) {
+            filtersBox.innerHTML = '';
+            categories.forEach((cat) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'filter-badge' + (cat === 'Todos' ? ' active' : '');
+                button.textContent = cat;
+                button.addEventListener('click', () => {
+                    activeCategory = cat;
+                    filtersBox.querySelectorAll('.filter-badge').forEach((b) => b.classList.remove('active'));
+                    button.classList.add('active');
+                    draw();
+                });
+                filtersBox.appendChild(button);
+            });
+        }
+
+        function draw() {
+            const rows = activeCategory === 'Todos' ? all : all.filter((e) => e.categoria === activeCategory);
+            renderCards(
+                rows,
+                'eventosTuristicosGrid',
+                (ev) =>
+                    '<div class="dynamic-card-content">' +
+                    '<p class="card-tag">' + ev.categoria + ' - ' + ev.fecha + ' ' + (ev.hora || '') + (ev.ubicacion ? ' - ' + ev.ubicacion : '') + '</p>' +
+                    '<h3>' + ev.nombre + '</h3>' +
+                    '<p class="card-highlight">' + (ev.lugar || 'Evento destacado') + '</p>' +
+                    '<p>' + (ev.descripcion || '') + '</p>' +
+                    '<a class="card-cta" href="agenda.html?categoria=' + encodeURIComponent(ev.categoria || '') + '">Ver en agenda</a>' +
+                    '</div>',
+                'eventosTuristicosEmpty'
+            );
+        }
+
+        draw();
+    }
+
     function initializeDescubreAttractions() {
         const grid = document.getElementById('atractivosGrid');
         if (!grid) return;
@@ -902,8 +1035,14 @@
             'canalesAtencion',
             (c) =>
                 '<div class="dynamic-card-content">' +
+                '<div class="agency-head">' +
+                '<div class="agency-logo-placeholder">' + getInitials(c.canal) + '</div>' +
+                '<div>' +
+                '<p class="card-tag">Canal de atención</p>' +
                 '<h3>' + c.canal + '</h3>' +
-                '<p><strong>Telefono:</strong> ' + c.telefono + '</p>' +
+                '</div>' +
+                '</div>' +
+                '<p><strong>Teléfono:</strong> ' + c.telefono + '</p>' +
                 '<p><strong>Correo:</strong> ' + c.correo + '</p>' +
                 '<p><strong>Horario:</strong> ' + c.horario + '</p>' +
                 '</div>'
@@ -922,8 +1061,8 @@
                 '<h3>' + a.nombre + '</h3>' +
                 '</div>' +
                 '</div>' +
-                '<p class="card-highlight">' + (a.especialidad || 'Asesoria de viaje') + '</p>' +
-                '<p><strong>Telefono:</strong> ' + a.telefono + '</p>' +
+                '<p class="card-highlight">' + (a.especialidad || 'Asesoría de viaje') + '</p>' +
+                '<p><strong>Teléfono:</strong> ' + a.telefono + '</p>' +
                 '<p><strong>Correo:</strong> ' + a.email + '</p>' +
                 '<p><strong>Horario:</strong> ' + a.horario + '</p>' +
                 '</div>'
@@ -944,8 +1083,8 @@
                     '<h3>' + h.nombre + '</h3>' +
                     '<p class="card-highlight">' + (h.destaque || 'Alojamiento recomendado') + '</p>' +
                     '<p><strong>Desde:</strong> ' + (h.precioDesde || '$0') + ' / noche</p>' +
-                    '<p><strong>Puntuacion:</strong> ' + (h.puntuacion || '4.5') + ' / 5</p>' +
-                    '<p><strong>Direccion:</strong> ' + h.direccion + '</p>' +
+                    '<p><strong>Puntuación:</strong> ' + (h.puntuacion || '4.5') + ' / 5</p>' +
+                    '<p><strong>Dirección:</strong> ' + h.direccion + '</p>' +
                     '<button type="button" class="card-cta hotel-contact-cta" data-hotel="' + h.nombre + '" data-zona="' + h.zona + '" data-tipo="' + h.tipo + '">Solicitar disponibilidad</button>' +
                     '</div>',
                 'hotelesEmpty'
@@ -1412,24 +1551,28 @@
                 parallaxImage.style.transform = `translateY(${yOffset}px)`;
             }
         }, { passive: true });
+
     }
 
-    function init() {
-        LocalDB.ensureSeedData();
-        initializeNavigation();
-        initializePasswordToggles();
-        initializeProfileTabs();
-        initializeLandingSearch();
-        initializeAuthForms();
-        initializePasswordRecovery();
-        initializeDescubreAttractions();
-        initializeServicios();
-        initializeAgenda();
-        initializeMiCuenta();
-        initializeFooterPlaceholders();
-        initializeAgendaHeroParallax();
-        AuthService.updateUI();
-    }
+function init() {
+    LocalDB.ensureSeedData();
+    initializeNavigation();
+    initializeOverlayDismiss();
+    initializePasswordToggles();
+    initializeProfileTabs();
+    initializeLandingSearch();
+    initializeAuthForms();
+    initializePasswordRecovery();
+    initializeDescubreEvents();
+    initializeDescubreAttractions();
+    initializeServicios();
+    initializeAgenda();
+    initializeMiCuenta();
+    initializeFooterPlaceholders();
+    initializeAgendaHeroParallax();
+    AuthService.updateUI();
+}
 
-    document.addEventListener('DOMContentLoaded', init);
+document.addEventListener('DOMContentLoaded', init);
+
 })();
