@@ -52,7 +52,26 @@
 
   <!-- CONTENIDO PERFIL -->
   <section class="perfil-content">
-    <div class="perfil-container">
+    <div class="perfil-shell">
+
+      <aside class="perfil-side" aria-hidden="true">
+        <div class="perfil-side-media">
+          <div class="perfil-side-overlay"></div>
+          <img class="perfil-parallax-img" src="assets/banner/desc_barranquilla.png" alt="" loading="lazy" />
+          <div class="perfil-side-copy">
+            <p class="perfil-side-kicker">PUERTA CARIBE</p>
+            <h2 class="perfil-side-title">Tu cuenta, tu experiencia</h2>
+            <p class="perfil-side-text">Accede para guardar favoritos, gestionar solicitudes y acceder al panel administrativo si aplica.</p>
+          </div>
+        </div>
+      </aside>
+
+      <div class="perfil-container">
+
+      <div class="perfil-page-header">
+        <h2 class="perfil-page-title">Accede a tu cuenta</h2>
+        <p class="perfil-page-subtitle">Inicia sesión o crea una cuenta para gestionar tu perfil y acceder al panel cuando corresponda.</p>
+      </div>
       
       <!-- Pestañas -->
       <div class="perfil-tabs">
@@ -62,12 +81,17 @@
 
       <!-- Contenido Iniciar Sesión -->
       <div class="perfil-tab-content active" id="login">
-        <form class="perfil-form" id="loginForm">
+        <div class="perfil-card">
+          <div class="perfil-card-header">
+            <h3>Iniciar sesión</h3>
+            <p>Usa tu <strong>correo electrónico</strong> y contraseña.</p>
+          </div>
+          <form class="perfil-form" id="loginForm">
           <div class="perfil-form-group">
-            <input type="text" placeholder="USUARIO/CORREO ELECTRÓNICO" required>
+            <input type="email" placeholder="CORREO ELECTRÓNICO" autocomplete="email" required>
           </div>
           <div class="perfil-form-group password-group">
-            <input type="password" placeholder="CONTRASEÑA" required>
+            <input type="password" placeholder="CONTRASEÑA" autocomplete="current-password" required>
             <button type="button" class="toggle-password">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -84,20 +108,26 @@
               RECUÉRDAME
             </label>
           </div>
-        </form>
+          </form>
+        </div>
       </div>
 
       <!-- Contenido Registrar -->
       <div class="perfil-tab-content" id="register">
-        <form class="perfil-form" id="registerForm">
+        <div class="perfil-card">
+          <div class="perfil-card-header">
+            <h3>Crear cuenta</h3>
+            <p>Te enviaremos un correo para confirmar tu cuenta antes de iniciar sesión.</p>
+          </div>
+          <form class="perfil-form" id="registerForm">
           <div class="perfil-form-group">
-            <input type="text" placeholder="NOMBRE DE USUARIO" required>
+            <input type="text" placeholder="NOMBRE DE USUARIO" autocomplete="username" required>
           </div>
           <div class="perfil-form-group">
-            <input type="email" placeholder="DIRECCIÓN CORREO ELECTRÓNICO" required>
+            <input type="email" placeholder="DIRECCIÓN CORREO ELECTRÓNICO" autocomplete="email" required>
           </div>
           <div class="perfil-form-group password-group">
-            <input type="password" placeholder="CONTRASEÑA" required>
+            <input type="password" placeholder="CONTRASEÑA" autocomplete="new-password" required>
             <button type="button" class="toggle-password">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -106,10 +136,10 @@
             </button>
           </div>
           <div class="perfil-form-group">
-            <input type="text" placeholder="NOMBRE" required>
+            <input type="text" placeholder="NOMBRE" autocomplete="given-name" required>
           </div>
           <div class="perfil-form-group">
-            <input type="text" placeholder="APELLIDO" required>
+            <input type="text" placeholder="APELLIDO" autocomplete="family-name" required>
           </div>
           <div class="perfil-checkbox-group">
             <label class="perfil-checkbox-label">
@@ -126,9 +156,11 @@
             </label>
           </div>
           <button type="submit" class="perfil-btn-submit">REGISTRAR</button>
-        </form>
+          </form>
+        </div>
       </div>
 
+      </div>
     </div>
   </section>
 

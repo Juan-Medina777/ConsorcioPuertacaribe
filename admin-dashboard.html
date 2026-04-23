@@ -8,20 +8,76 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="css/style.css">
   <style>
+    :root {
+      --admin-bg0: #050b14;
+      --admin-bg1: #0b1f3a;
+      --admin-surface: rgba(255, 255, 255, 0.08);
+      --admin-surface-2: rgba(255, 255, 255, 0.06);
+      --admin-stroke: rgba(255, 255, 255, 0.14);
+      --admin-text: rgba(255, 255, 255, 0.92);
+      --admin-muted: rgba(255, 255, 255, 0.72);
+      --admin-ink: #07101d;
+      --admin-accent0: #38bdf8;
+      --admin-accent1: #a78bfa;
+      --admin-accent2: #22c55e;
+      --admin-danger: #ef4444;
+      --admin-radius: 18px;
+      --admin-radius-sm: 14px;
+      --admin-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      --admin-shadow-soft: 0 18px 44px rgba(11, 32, 58, 0.12);
+    }
+
+    body {
+      background: radial-gradient(1200px 700px at 12% 15%, rgba(56, 189, 248, 0.18), transparent 55%),
+        radial-gradient(900px 520px at 88% 18%, rgba(167, 139, 250, 0.16), transparent 60%),
+        radial-gradient(980px 620px at 52% 92%, rgba(34, 197, 94, 0.12), transparent 62%),
+        linear-gradient(135deg, var(--admin-bg0) 0%, var(--admin-bg1) 100%);
+      color: #0b1220;
+      font-family: 'Open Sans', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     .admin-dashboard-container {
       display: grid;
       grid-template-columns: 250px 1fr;
       min-height: 100vh;
-      background: #f5f5f5;
+      background: transparent;
     }
 
     .admin-sidebar {
-      background: linear-gradient(135deg, var(--navy) 0%, #0d3b66 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.06) 100%);
+      border-right: 1px solid var(--admin-stroke);
       color: white;
       padding: 30px 20px;
+      height: 100vh;
       position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .admin-sidebar::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(1000px 520px at 20% 10%, rgba(56, 189, 248, 0.25), transparent 55%),
+        radial-gradient(900px 520px at 80% 25%, rgba(167, 139, 250, 0.22), transparent 60%),
+        radial-gradient(820px 520px at 52% 110%, rgba(34, 197, 94, 0.14), transparent 55%);
+      opacity: 1;
+      pointer-events: none;
+    }
+
+    .admin-sidebar > * {
+      position: relative;
+      z-index: 1;
     }
 
     .admin-sidebar-logo {
@@ -33,31 +89,38 @@
       max-width: 165px;
       width: 100%;
       height: auto;
+      filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.22));
     }
 
     .admin-sidebar-user {
-      background: rgba(255, 255, 255, 0.1);
-      padding: 15px;
-      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 14px;
+      border-radius: 14px;
       margin-bottom: 30px;
       font-size: 12px;
     }
 
     .admin-sidebar-user-name {
-      font-weight: 600;
+      font-weight: 800;
       margin-bottom: 5px;
+      letter-spacing: 0.2px;
     }
 
     .admin-sidebar-user-role {
       font-size: 11px;
-      opacity: 0.8;
+      opacity: 0.85;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 1px;
+      color: rgba(255, 255, 255, 0.86);
     }
 
     .admin-sidebar-menu {
       list-style: none;
       padding: 0;
+      flex: 1 1 auto;
+      overflow: auto;
+      padding-bottom: 90px;
     }
 
     .admin-sidebar-menu li {
@@ -68,62 +131,126 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 12px 16px;
-      color: rgba(255, 255, 255, 0.85);
+      padding: 12px 14px;
+      color: rgba(255, 255, 255, 0.86);
       text-decoration: none;
-      border-radius: 6px;
-      transition: all 0.3s ease;
+      border-radius: 14px;
+      transition: background 180ms ease, transform 180ms ease;
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 700;
+      letter-spacing: 0.1px;
     }
 
     .admin-sidebar-menu a:hover,
     .admin-sidebar-menu a.active {
-      background: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.12);
       color: white;
+      transform: translateY(-1px);
     }
 
     .admin-sidebar-logout {
-      position: absolute;
-      bottom: 30px;
-      left: 20px;
-      right: 20px;
-      padding: 12px;
-      background: rgba(255, 255, 255, 0.1);
+      position: static;
+      margin-top: auto;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       color: white;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      border-radius: 6px;
+      padding: 12px;
+      border-radius: 14px;
       cursor: pointer;
+      transition: background 180ms ease, transform 180ms ease;
       font-size: 12px;
-      font-weight: 600;
-      transition: all 0.3s ease;
-      width: calc(100% - 40px);
-      text-align: center;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
+      font-weight: 800;
+      letter-spacing: 1px;
+
     }
 
     .admin-sidebar-logout:hover {
-      background: rgba(255, 255, 255, 0.2);
-      border-color: rgba(255, 255, 255, 0.5);
+      background: rgba(255, 255, 255, 0.12);
+      transform: translateY(-1px);
     }
 
     .admin-main {
-      padding: 40px;
+      padding: 34px;
+      min-height: 100vh;
     }
 
     .admin-header {
-      margin-bottom: 40px;
+      margin-bottom: 26px;
+      border-radius: 22px;
+      padding: 28px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.06) 100%);
+      border: 1px solid var(--admin-stroke);
+      box-shadow: var(--admin-shadow-soft);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .admin-header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .admin-mobile-menu-btn {
+      border: 0;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: rgba(255, 255, 255, 0.92);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: none;
+    }
+
+    .admin-mobile-menu-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .admin-sidebar-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 22, 38, 0.6);
+      backdrop-filter: blur(2px);
+      z-index: 11000;
+    }
+
+    .admin-sidebar-backdrop[hidden] {
+      display: none;
+    }
+
+    .admin-header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
     }
 
     .admin-header h1 {
       font-size: 36px;
-      color: var(--navy);
-      margin-bottom: 10px;
+      color: rgba(255, 255, 255, 0.95);
+      margin-bottom: 8px;
+      font-family: 'Montserrat', sans-serif;
+      letter-spacing: 0.2px;
     }
 
     .admin-header p {
-      color: #666;
+      color: rgba(255, 255, 255, 0.74);
       font-size: 14px;
     }
 
@@ -134,31 +261,76 @@
       margin-bottom: 40px;
     }
 
+    .admin-content {
+      width: min(1240px, 100%);
+      margin: 0 auto;
+    }
+
+    @keyframes adminFadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
     .admin-card {
-      background: white;
-      border-radius: 12px;
-      padding: 30px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
-      transition: all 0.3s ease;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: var(--admin-shadow-soft);
+      transition: transform 180ms ease, box-shadow 180ms ease;
       cursor: pointer;
       display: flex;
       flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .admin-card[data-cover]::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: var(--admin-cover);
+      background-size: cover;
+      background-position: center;
+      opacity: 0.15;
+      transform: scale(1.02);
+      pointer-events: none;
+    }
+
+    .admin-card[data-cover]::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0.92) 62%, rgba(255,255,255,0.98) 100%);
+      pointer-events: none;
+    }
+
+    .admin-card > * {
+      position: relative;
+      z-index: 1;
     }
 
     .admin-card:hover {
       transform: translateY(-5px);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 26px 70px rgba(11, 32, 58, 0.18);
     }
 
     .admin-card-icon {
       width: 42px;
       height: 42px;
-      border-radius: 10px;
-      background: #edf2f7;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16) 0%, rgba(167, 139, 250, 0.14) 55%, rgba(34, 197, 94, 0.10) 100%);
+      border: 1px solid rgba(11, 32, 58, 0.08);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: #0d3b66;
+      color: #0b355d;
       margin-bottom: 15px;
     }
 
@@ -179,14 +351,15 @@
     }
 
     .admin-card h3 {
-      color: var(--navy);
-      font-weight: 600;
+      color: #061022;
+      font-weight: 800;
       margin-bottom: 10px;
       font-size: 18px;
+      font-family: 'Montserrat', sans-serif;
     }
 
     .admin-card p {
-      color: #666;
+      color: rgba(7, 16, 29, 0.72);
       font-size: 13px;
       line-height: 1.6;
     }
@@ -202,8 +375,10 @@
 
     .admin-section-head h2 {
       margin: 0;
-      color: var(--navy);
-      font-size: 24px;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 22px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
     }
 
     .admin-section-tools {
@@ -214,29 +389,37 @@
     }
 
     .admin-btn {
-      border: 0;
-      border-radius: 8px;
+      border: 1px solid rgba(7, 16, 29, 0.12);
+      border-radius: 14px;
       padding: 10px 14px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.8px;
       cursor: pointer;
+      transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    .admin-btn:hover {
+      transform: translateY(-1px);
     }
 
     .admin-btn-primary {
-      background: var(--navy);
-      color: #fff;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.95) 0%, rgba(167, 139, 250, 0.95) 55%, rgba(99, 102, 241, 0.95) 100%);
+      color: #04101d;
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 18px 40px rgba(56, 189, 248, 0.14);
     }
 
     .admin-btn-secondary {
-      background: #eceff4;
-      color: #243447;
+      background: rgba(255, 255, 255, 0.92);
+      color: #081427;
     }
 
     .admin-btn-danger {
-      background: #b42318;
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.94) 0%, rgba(185, 28, 28, 0.94) 100%);
       color: #fff;
+      border-color: rgba(255, 255, 255, 0.22);
     }
 
     .admin-card-actions {
@@ -278,8 +461,8 @@
     .admin-modal-backdrop {
       position: absolute;
       inset: 0;
-      background: rgba(10, 22, 38, 0.58);
-      backdrop-filter: blur(2px);
+      background: rgba(5, 11, 20, 0.62);
+      backdrop-filter: blur(6px);
     }
 
     .admin-modal-panel {
@@ -287,9 +470,10 @@
       width: min(720px, 96vw);
       max-height: 92vh;
       overflow: auto;
-      background: #fff;
-      border-radius: 14px;
-      box-shadow: 0 28px 70px rgba(11, 32, 58, 0.35);
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.76);
+      box-shadow: 0 34px 90px rgba(0, 0, 0, 0.45);
       padding: 20px;
     }
 
@@ -303,8 +487,10 @@
 
     .admin-modal-head h3 {
       margin: 0;
-      color: var(--navy);
-      font-size: 22px;
+      color: #061022;
+      font-size: 20px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
     }
 
     .admin-modal-close {
@@ -315,8 +501,8 @@
       cursor: pointer;
       font-size: 18px;
       line-height: 1;
-      background: #edf2f7;
-      color: #1f2937;
+      background: rgba(7, 16, 29, 0.06);
+      color: rgba(7, 16, 29, 0.76);
     }
 
     .admin-form-grid {
@@ -338,26 +524,26 @@
     .admin-field label {
       font-size: 12px;
       font-weight: 700;
-      color: #0b355d;
+      color: rgba(7, 16, 29, 0.78);
       text-transform: uppercase;
       letter-spacing: 0.4px;
     }
 
     .admin-field input,
     .admin-field select {
-      border: 1px solid #cfd7e3;
-      border-radius: 8px;
+      border: 1px solid rgba(7, 16, 29, 0.14);
+      border-radius: 14px;
       min-height: 40px;
       padding: 8px 10px;
       font-size: 14px;
       font-family: 'Open Sans', sans-serif;
-      background: #fff;
+      background: rgba(255, 255, 255, 0.92);
     }
 
     .admin-field input:focus,
     .admin-field select:focus {
-      outline: 2px solid rgba(13, 59, 102, 0.24);
-      border-color: #0d3b66;
+      outline: 2px solid rgba(56, 189, 248, 0.35);
+      border-color: rgba(56, 189, 248, 0.65);
     }
 
     .admin-permission-grid {
@@ -396,6 +582,144 @@
 
     .admin-section.admin-active {
       display: block;
+      animation: adminFadeUp 260ms ease both;
+    }
+
+    .admin-section-tools {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: var(--admin-shadow-soft);
+    }
+
+    .admin-tools-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .admin-search {
+      flex: 1 1 260px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(7, 16, 29, 0.04);
+      border: 1px solid rgba(7, 16, 29, 0.10);
+      border-radius: 14px;
+      padding: 10px 12px;
+      min-height: 44px;
+    }
+
+    .admin-search input {
+      border: 0;
+      outline: none;
+      background: transparent;
+      width: 100%;
+      font-size: 13px;
+      font-family: 'Open Sans', sans-serif;
+      color: #243447;
+    }
+
+    .admin-search svg {
+      width: 18px;
+      height: 18px;
+      stroke: #0b355d;
+      opacity: 0.7;
+      flex: 0 0 auto;
+    }
+
+    .admin-section-head {
+      margin-top: 6px;
+    }
+
+    .admin-card.admin-list-card {
+      padding: 0;
+    }
+
+    .admin-card.admin-list-card .admin-card-body {
+      padding: 18px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .admin-card.admin-list-card .admin-card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .admin-card.admin-list-card h3 {
+      margin: 0;
+    }
+
+    .admin-meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 16px;
+      color: #506174;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .admin-meta strong {
+      color: #0b355d;
+      font-weight: 700;
+    }
+
+    .admin-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      background: rgba(56, 189, 248, 0.14);
+      color: rgba(7, 16, 29, 0.8);
+      text-transform: uppercase;
+    }
+
+    .admin-media {
+      width: 100%;
+      height: 148px;
+      background: linear-gradient(135deg, rgba(13, 59, 102, 0.35), rgba(10, 38, 71, 0.22));
+      position: relative;
+      overflow: hidden;
+    }
+
+    .admin-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform: scale(1.02);
+      transition: transform 240ms ease;
+    }
+
+    .admin-card:hover .admin-media img {
+      transform: scale(1.06);
+    }
+
+    .admin-media::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(11, 32, 58, 0.0) 0%, rgba(11, 32, 58, 0.38) 100%);
+      pointer-events: none;
+    }
+
+    .admin-leaflet-map {
+      height: 280px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(7, 16, 29, 0.12);
+      background: rgba(7, 16, 29, 0.04);
     }
 
     .admin-restricted {
@@ -420,11 +744,33 @@
       }
 
       .admin-sidebar {
-        display: none;
+        display: block;
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(86vw, 320px);
+        transform: translateX(-105%);
+        transition: transform 260ms ease;
+        z-index: 12000;
+      }
+
+      .admin-sidebar.admin-open {
+        transform: translateX(0);
+      }
+
+      .admin-mobile-menu-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
       }
 
       .admin-main {
         padding: 20px;
+      }
+
+      .admin-media {
+        height: 128px;
       }
 
       .admin-header h1 {
@@ -434,6 +780,8 @@
   </style>
 </head>
 <body>
+
+  <div class="admin-sidebar-backdrop" id="adminSidebarBackdrop" hidden></div>
 
   <div class="admin-dashboard-container">
     <!-- SIDEBAR -->
@@ -449,6 +797,7 @@
 
       <ul class="admin-sidebar-menu">
         <li><a href="#dashboard" class="admin-menu-link active" data-section="dashboard"><svg class="admin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11"></path><path d="M10 20V4"></path><path d="M16 20v-6"></path><path d="M2 20h20"></path></svg>Dashboard</a></li>
+        <li><a href="#itinerarios" class="admin-menu-link" data-section="itinerarios" data-role="Admin,Empleado,Dueño"><svg class="admin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13"></path><path d="M8 12h13"></path><path d="M8 18h13"></path><path d="M3 6h.01"></path><path d="M3 12h.01"></path><path d="M3 18h.01"></path></svg>Itinerarios</a></li>
         <li><a href="#usuarios" class="admin-menu-link" data-section="usuarios" data-role="Admin,Dueño"><svg class="admin-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 19c0-3 3-5 6-5s6 2 6 5"></path><circle cx="17" cy="9" r="2"></circle><path d="M15 19c.4-1.9 2.1-3 4-3"></path></svg>Usuarios</a></li>
         <li><a href="#hoteles" class="admin-menu-link" data-section="hoteles" data-role="Admin,Dueño"><svg class="admin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V8l7-4 7 4v13"></path><path d="M9 12h2"></path><path d="M13 12h2"></path><path d="M9 16h2"></path><path d="M13 16h2"></path></svg>Hoteles</a></li>
         <li><a href="#agencias" class="admin-menu-link" data-section="agencias" data-role="Admin,Dueño"><svg class="admin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-8-8 18-2-8-8-2Z"></path></svg>Agencias</a></li>
@@ -464,49 +813,66 @@
     <!-- MAIN CONTENT -->
     <div class="admin-main">
       <div class="admin-header">
-        <h1>Panel de Control</h1>
-        <p id="adminWelcomeMsg">Bienvenido al panel de control de Puerta Caribe</p>
+        <div class="admin-header-top">
+          <div>
+            <h1>Panel de Control</h1>
+            <p id="adminWelcomeMsg">Bienvenido al panel de control de Puerta Caribe</p>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <button type="button" class="admin-mobile-menu-btn" id="adminMobileMenuBtn"><svg class="admin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16"></path><path d="M4 12h16"></path><path d="M4 18h16"></path></svg>Menú</button>
+            <div class="admin-header-badge" id="adminHeaderBadge">Acceso</div>
+          </div>
+        </div>
       </div>
 
       <div id="dashboardContent" class="admin-content">
         <!-- Dashboard - Visible para todos -->
         <section id="dashboard-section" class="admin-section admin-active">
           <div class="admin-grid">
-            <div class="admin-card">
+            <div class="admin-card" data-cover style="--admin-cover: url('assets/imgs/barranquilla_caribe/bq_caribe_01_kiq2TSTeH0o.jpg');">
               <div class="admin-card-icon"><svg class="admin-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 19c0-3 3-5 6-5s6 2 6 5"></path><circle cx="17" cy="9" r="2"></circle><path d="M15 19c.4-1.9 2.1-3 4-3"></path></svg></div>
               <h3>Usuarios Registrados</h3>
               <p id="statUsuarios">Cargando...</p>
             </div>
-            <div class="admin-card">
+            <div class="admin-card" data-cover style="--admin-cover: url('assets/imgs/servicios_turisticos_img.jpg');">
               <div class="admin-card-icon"><svg class="admin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V8l7-4 7 4v13"></path><path d="M9 12h2"></path><path d="M13 12h2"></path><path d="M9 16h2"></path><path d="M13 16h2"></path></svg></div>
               <h3>Hoteles Activos</h3>
               <p id="statHoteles">Cargando...</p>
             </div>
-            <div class="admin-card">
+            <div class="admin-card" data-cover style="--admin-cover: url('assets/banner/agenda_cultural.png');">
               <div class="admin-card-icon"><svg class="admin-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M8 3v4"></path><path d="M16 3v4"></path><path d="M3 10h18"></path></svg></div>
               <h3>Eventos Próximos</h3>
               <p id="statEventos">Cargando...</p>
             </div>
-            <div class="admin-card">
+            <div class="admin-card" data-cover style="--admin-cover: url('assets/banner/nosotros.png');">
               <div class="admin-card-icon"><svg class="admin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H6l-3 3v-7.5A8.5 8.5 0 1 1 21 11.5Z"></path></svg></div>
               <h3>Contactos Nuevos</h3>
               <p id="statContactos">Cargando...</p>
             </div>
 
             <!-- Restricted to Admin/Dueño -->
-            <div class="admin-card admin-restricted" data-role="Admin,Dueño">
+            <div class="admin-card admin-restricted" data-role="Admin,Dueño" data-cover style="--admin-cover: url('assets/imgs/barranquilla_caribe/bq_caribe_02_gdtcSQi7B1E.jpg');">
               <div class="admin-card-icon"><svg class="admin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11"></path><path d="M10 20V4"></path><path d="M16 20v-6"></path><path d="M2 20h20"></path></svg></div>
               <h3>Ingresos Totales</h3>
               <p id="statIngresos">Cargando...</p>
             </div>
 
             <!-- Restricted to Dueño -->
-            <div class="admin-card admin-restricted" data-role="Dueño">
+            <div class="admin-card admin-restricted" data-role="Dueño" data-cover style="--admin-cover: url('assets/imgs/barranquilla_caribe/bq_caribe_03_d-0GeId5czM.jpg');">
               <div class="admin-card-icon"><svg class="admin-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="4"></circle><circle cx="12" cy="12" r="1"></circle></svg></div>
               <h3>Análisis Estratégico</h3>
               <p>Reportes de desempeño y métricas clave</p>
             </div>
           </div>
+        </section>
+
+        <!-- Itinerarios - Admin/Empleado/Dueño -->
+        <section id="itinerarios-section" class="admin-section admin-restricted" data-role="Admin,Empleado,Dueño">
+          <div class="admin-section-head">
+            <h2>Itinerarios</h2>
+          </div>
+          <div id="itinerariosTools" class="admin-section-tools"></div>
+          <div id="itinerariosGrid" class="admin-grid"></div>
         </section>
 
         <!-- Usuarios - Solo Admin/Dueño -->
@@ -595,10 +961,33 @@
         return;
       }
 
-      const sectionKeys = ['dashboard', 'usuarios', 'hoteles', 'agencias', 'eventos', 'reservas', 'contactos', 'reportes'];
+      const sectionKeys = ['dashboard', 'itinerarios', 'usuarios', 'hoteles', 'agencias', 'eventos', 'reservas', 'contactos', 'reportes'];
       const menuLinks = Array.from(document.querySelectorAll('.admin-menu-link'));
       const allowedRoles = ['Usuario', 'Empleado', 'Admin', 'Dueño'];
       let activeSection = 'dashboard';
+      const searchState = {};
+
+      function norm(value) {
+        return String(value || '')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .trim();
+      }
+
+      function getSearch(key) {
+        return norm(searchState[key] || '');
+      }
+
+      function applySearch(rows, key, projector) {
+        const q = getSearch(key);
+        if (!q) return rows;
+        const safeRows = Array.isArray(rows) ? rows : [];
+        return safeRows.filter(function(row) {
+          const text = projector ? projector(row) : JSON.stringify(row || {});
+          return norm(text).includes(q);
+        });
+      }
       const modal = document.getElementById('adminModal');
       const modalTitle = document.getElementById('adminModalTitle');
       const modalForm = document.getElementById('adminModalForm');
@@ -608,6 +997,7 @@
         recordId: null,
       };
       const PERMISSION_CATALOG = [
+        'itinerarios.manage',
         'usuarios.manage',
         'hoteles.manage',
         'agencias.manage',
@@ -622,6 +1012,7 @@
       const ROLE_CAPABILITIES = {
         Usuario: {},
         Empleado: {
+          'itinerarios.manage': true,
           'eventos.create': true,
           'eventos.edit': true,
           'eventos.delete': false,
@@ -629,6 +1020,7 @@
           'solicitudes.delete': false,
         },
         Admin: {
+          'itinerarios.manage': true,
           'usuarios.manage': true,
           'hoteles.manage': true,
           'agencias.manage': true,
@@ -640,6 +1032,7 @@
           'reportes.view': true,
         },
         Dueño: {
+          'itinerarios.manage': true,
           'usuarios.manage': true,
           'hoteles.manage': true,
           'agencias.manage': true,
@@ -676,6 +1069,27 @@
         if (!permission) return true;
         const grants = getEffectiveCapabilities();
         return !!grants[permission];
+      }
+
+      function logAdmin(level, message, meta) {
+        try {
+          const payload = Object.assign({
+            at: new Date().toISOString(),
+            section: activeSection,
+            userId: session && session.userId,
+            role: session && session.role,
+          }, meta || {});
+          if (level === 'error') console.error('[Admin]', message, payload);
+          else if (level === 'warn') console.warn('[Admin]', message, payload);
+          else console.log('[Admin]', message, payload);
+        } catch (e) {
+        }
+      }
+
+      function deny(permission, actionLabel) {
+        const msg = 'Acceso denegado. No tienes permisos para ' + String(actionLabel || 'esta acción') + '.';
+        showMessage(msg, 'error');
+        logAdmin('warn', 'Permission denied', { permission: permission, action: actionLabel });
       }
 
       function parsePermissionList(rawText) {
@@ -720,6 +1134,13 @@
           return Number.isFinite(id) && id > acc ? id : acc;
         }, 0);
         return Math.max(Date.now(), max + 1);
+      }
+
+      function newRecordId(rows) {
+        if (isSupabaseMode() && window.crypto && typeof window.crypto.randomUUID === 'function') {
+          return window.crypto.randomUUID();
+        }
+        return nextId(rows);
       }
 
       function typeToStars(tipo) {
@@ -769,11 +1190,23 @@
       }
 
       function closeModal() {
+        const prevType = modalState.type;
         modal.hidden = true;
         modalForm.innerHTML = '';
         modalState.type = '';
         modalState.mode = '';
         modalState.recordId = null;
+
+        if (prevType === 'event') {
+          try {
+            if (window.__pcAdminEventMap) {
+              try { window.__pcAdminEventMap.remove(); } catch (e) {}
+            }
+          } catch (e) {
+          }
+          window.__pcAdminEventMap = null;
+          window.__pcAdminEventMarker = null;
+        }
       }
 
       function collectCheckedPermissions() {
@@ -791,6 +1224,17 @@
           const checked = current[permission] ? ' checked' : '';
           return '<label><input type="checkbox" name="customPermissions" value="' + permission + '"' + checked + '> ' + permission + '</label>';
         }).join('') + '</div>';
+      }
+
+      function isSupabaseMode() {
+        return localStorage.getItem('pc_supabase_mode_v1') === '1';
+      }
+
+      function formatSupabaseError(err) {
+        if (!err) return 'Error desconocido.';
+        const status = err.status ? (' (' + err.status + ')') : '';
+        const body = err.body ? ('\n' + String(err.body).slice(0, 300)) : '';
+        return String(err.message || 'Error de Supabase') + status + body;
       }
 
       function showUserForm(mode, presetRole, user) {
@@ -862,10 +1306,32 @@
           '<div class="admin-field admin-field-full"><label>Dirección</label><input name="direccion" value="' + escapeHtml(record.direccion || '') + '"></div>' +
           '<div class="admin-field"><label>Precio desde</label><input name="precioDesde" value="' + escapeHtml(record.precioDesde || '$250.000') + '"></div>' +
           '<div class="admin-field"><label>Mensaje comercial</label><input name="destaque" value="' + escapeHtml(record.destaque || 'Alojamiento recomendado') + '"></div>' +
-          '<div class="admin-field admin-field-full"><label>Ruta imagen</label><input name="imagen" value="' + escapeHtml(record.imagen || 'assets/imgs/servicios_turisticos_img.jpg') + '"></div>' +
+          '<div class="admin-field admin-field-full"><label>Imagen (URL)</label><input name="imagen" value="' + escapeHtml(record.imagen || 'assets/imgs/servicios_turisticos_img.jpg') + '" placeholder="https://... o assets/..." inputmode="url"></div>' +
+          '<div class="admin-field admin-field-full"><label>O subir imagen</label><input type="file" name="imagenFile" accept="image/*"></div>' +
           '</div>',
           submit
         );
+
+        try {
+          const fileInput = modalForm.querySelector('input[name="imagenFile"]');
+          const imgInput = modalForm.querySelector('input[name="imagen"]');
+          if (fileInput && imgInput) {
+            fileInput.addEventListener('change', function() {
+              const file = fileInput.files && fileInput.files[0];
+              if (!file) return;
+              const reader = new FileReader();
+              reader.onload = function() {
+                imgInput.value = String(reader.result || '').slice(0, 5000000);
+                showMessage('Imagen cargada localmente (pendiente bucket).', 'success');
+              };
+              reader.onerror = function() {
+                showMessage('No se pudo leer la imagen seleccionada.', 'error');
+              };
+              reader.readAsDataURL(file);
+            });
+          }
+        } catch (e) {
+        }
       }
 
       function showAgencyForm(mode, agency) {
@@ -877,6 +1343,12 @@
         const title = mode === 'edit' ? 'Editar Agencia' : 'Nueva Agencia';
         const submit = mode === 'edit' ? 'Guardar cambios' : 'Crear agencia';
 
+        const existingHorario = String(record.horario || '').trim();
+        const horarioMatch = existingHorario.match(/(.*?)(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})/);
+        const diasValue = horarioMatch ? String(horarioMatch[1] || '').trim() : '';
+        const horaInicioValue = horarioMatch ? horarioMatch[2] : '';
+        const horaFinValue = horarioMatch ? horarioMatch[3] : '';
+
         openModal(
           title,
           '<div class="admin-form-grid">' +
@@ -884,10 +1356,47 @@
           '<div class="admin-field"><label>Especialidad</label><input name="especialidad" value="' + escapeHtml(record.especialidad || 'Asesoría de viaje') + '"></div>' +
           '<div class="admin-field"><label>Teléfono</label><input name="telefono" value="' + escapeHtml(record.telefono || '') + '"></div>' +
           '<div class="admin-field"><label>Correo</label><input type="email" name="email" value="' + escapeHtml(record.email || '') + '"></div>' +
-          '<div class="admin-field admin-field-full"><label>Horario</label><input name="horario" value="' + escapeHtml(record.horario || '') + '"></div>' +
+          '<div class="admin-field"><label>Fecha (opcional)</label><input type="date" name="fecha" value="' + escapeHtml(record.fecha || '') + '"></div>' +
+          '<div class="admin-field"><label>Días</label><select name="dias">' +
+          [
+            { v: '', t: 'Seleccionar' },
+            { v: 'Lun-Vie', t: 'Lun-Vie' },
+            { v: 'Lun-Sáb', t: 'Lun-Sáb' },
+            { v: 'Todos los días', t: 'Todos los días' },
+            { v: 'Fin de semana', t: 'Fin de semana' },
+          ].map(function(opt) {
+            const selected = String(opt.v) === String(diasValue) ? ' selected' : '';
+            return '<option value="' + escapeHtml(opt.v) + '"' + selected + '>' + escapeHtml(opt.t) + '</option>';
+          }).join('') +
+          '</select></div>' +
+          '<div class="admin-field"><label>Hora inicio</label><input type="time" name="horaInicio" value="' + escapeHtml(horaInicioValue || '08:00') + '"></div>' +
+          '<div class="admin-field"><label>Hora fin</label><input type="time" name="horaFin" value="' + escapeHtml(horaFinValue || '18:00') + '"></div>' +
+          '<div class="admin-field admin-field-full"><label>Horario (texto)</label><input name="horario" value="' + escapeHtml(record.horario || '') + '" placeholder="Se generará automáticamente" readonly></div>' +
           '</div>',
           submit
         );
+
+        try {
+          const dias = modalForm.querySelector('select[name="dias"]');
+          const ini = modalForm.querySelector('input[name="horaInicio"]');
+          const fin = modalForm.querySelector('input[name="horaFin"]');
+          const out = modalForm.querySelector('input[name="horario"]');
+          const recompute = function() {
+            if (!out) return;
+            const diasTxt = dias ? String(dias.value || '').trim() : '';
+            const iniTxt = ini ? String(ini.value || '').trim() : '';
+            const finTxt = fin ? String(fin.value || '').trim() : '';
+            const parts = [];
+            if (diasTxt) parts.push(diasTxt);
+            if (iniTxt || finTxt) parts.push((iniTxt || '--:--') + '-' + (finTxt || '--:--'));
+            out.value = parts.join(' ').trim();
+          };
+          if (dias) dias.addEventListener('change', recompute);
+          if (ini) ini.addEventListener('input', recompute);
+          if (fin) fin.addEventListener('input', recompute);
+          recompute();
+        } catch (e) {
+        }
       }
 
       function showEventForm(mode, eventItem) {
@@ -899,19 +1408,72 @@
         const title = mode === 'edit' ? 'Editar Evento' : 'Nuevo Evento';
         const submit = mode === 'edit' ? 'Guardar cambios' : 'Crear evento';
 
+        const startDateValue = String(record.fecha_inicio || record.fecha || '').trim();
+        const startTimeValue = String(record.hora_inicio || record.hora || '18:00').trim().slice(0, 5) || '18:00';
+        const endDateValue = String(record.fecha_fin || record.fecha_inicio || record.fecha || '').trim();
+        const endTimeValue = String(record.hora_fin || record.hora_inicio || record.hora || '19:00').trim().slice(0, 5) || '19:00';
+
+        const initialLat = record && record.location && Number.isFinite(Number(record.location.lat)) ? Number(record.location.lat) : 10.9878;
+        const initialLng = record && record.location && Number.isFinite(Number(record.location.lng ?? record.location.lon)) ? Number(record.location.lng ?? record.location.lon) : -74.7889;
+
         openModal(
           title,
           '<div class="admin-form-grid">' +
           '<div class="admin-field"><label>Nombre</label><input name="nombre" value="' + escapeHtml(record.nombre || '') + '" required></div>' +
           '<div class="admin-field"><label>Categoría</label><input name="categoria" value="' + escapeHtml(record.categoria || 'Cultura') + '" required></div>' +
-          '<div class="admin-field"><label>Fecha</label><input type="date" name="fecha" value="' + escapeHtml(record.fecha || '') + '" required></div>' +
-          '<div class="admin-field"><label>Hora</label><input type="time" name="hora" value="' + escapeHtml(record.hora || '18:00') + '"></div>' +
+          '<div class="admin-field"><label>Fecha inicio</label><input type="date" name="fechaInicio" value="' + escapeHtml(startDateValue) + '" required></div>' +
+          '<div class="admin-field"><label>Hora inicio</label><input type="time" name="horaInicio" value="' + escapeHtml(startTimeValue) + '" required></div>' +
+          '<div class="admin-field"><label>Fecha fin</label><input type="date" name="fechaFin" value="' + escapeHtml(endDateValue) + '" required></div>' +
+          '<div class="admin-field"><label>Hora fin</label><input type="time" name="horaFin" value="' + escapeHtml(endTimeValue) + '" required></div>' +
           '<div class="admin-field"><label>Lugar</label><input name="lugar" value="' + escapeHtml(record.lugar || '') + '" required></div>' +
           '<div class="admin-field"><label>Ubicación</label><input name="ubicacion" value="' + escapeHtml(record.ubicacion || 'Barranquilla') + '"></div>' +
+          '<div class="admin-field admin-field-full"><label>Ubicación en mapa</label><div class="admin-leaflet-map" id="adminEventMap"></div></div>' +
+          '<div class="admin-field admin-field-full"><label>Coordenadas</label><input name="eventCoords" value="' + escapeHtml(initialLat.toFixed(6) + ',' + initialLng.toFixed(6)) + '" readonly></div>' +
           '<div class="admin-field admin-field-full"><label>Descripción</label><input name="descripcion" value="' + escapeHtml(record.descripcion || 'Evento local') + '"></div>' +
           '</div>',
           submit
         );
+
+        try {
+          const mapEl = document.getElementById('adminEventMap');
+          if (mapEl && typeof window.L !== 'undefined') {
+            try {
+              if (window.__pcAdminEventMap) {
+                try { window.__pcAdminEventMap.remove(); } catch (e) {}
+              }
+            } catch (e) {
+            }
+
+            window.__pcAdminEventMap = window.L.map(mapEl, { zoomControl: true });
+            window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+              maxZoom: 19,
+              attribution: '&copy; OpenStreetMap',
+            }).addTo(window.__pcAdminEventMap);
+            window.__pcAdminEventMarker = window.L.marker([initialLat, initialLng], { draggable: true }).addTo(window.__pcAdminEventMap);
+
+            const updateCoords = function() {
+              const coords = modalForm.querySelector('input[name="eventCoords"]');
+              if (!coords || !window.__pcAdminEventMarker) return;
+              const pos = window.__pcAdminEventMarker.getLatLng();
+              coords.value = pos.lat.toFixed(6) + ',' + pos.lng.toFixed(6);
+            };
+
+            window.__pcAdminEventMarker.on('dragend', updateCoords);
+            window.__pcAdminEventMap.on('click', function(e) {
+              if (!window.__pcAdminEventMarker) return;
+              window.__pcAdminEventMarker.setLatLng(e.latlng);
+              updateCoords();
+            });
+            window.__pcAdminEventMap.on('zoomend', updateCoords);
+            updateCoords();
+
+            window.__pcAdminEventMap.setView([initialLat, initialLng], 14);
+            window.setTimeout(function() {
+              try { window.__pcAdminEventMap.invalidateSize(); } catch (e) {}
+            }, 60);
+          }
+        } catch (e) {
+        }
       }
 
       function roleAllowed(allowedRoles, role) {
@@ -938,11 +1500,37 @@
       function bindSectionTools(containerId, buttons) {
         const container = document.getElementById(containerId);
         if (!container) return;
-        container.innerHTML = buttons.filter(function(btn) {
+        let options = null;
+        if (arguments.length >= 3 && arguments[2] && typeof arguments[2] === 'object') {
+          options = arguments[2];
+        }
+        const searchKey = options && options.searchKey ? String(options.searchKey) : '';
+        const placeholder = options && options.placeholder ? String(options.placeholder) : '';
+
+        const searchBox = searchKey
+          ? '<div class="admin-search">'
+            + '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M20 20l-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>'
+            + '<input type="search" data-search-key="' + escapeHtml(searchKey) + '" value="' + escapeHtml(searchState[searchKey] || '') + '" placeholder="' + escapeHtml(placeholder || 'Buscar...') + '">'
+            + '</div>'
+          : '';
+
+        const btns = buttons.filter(function(btn) {
           return can(btn.cap);
         }).map(function(btn) {
           return '<button type="button" class="admin-btn ' + btn.className + '" data-action="' + btn.action + '">' + btn.label + '</button>';
         }).join('');
+
+        container.innerHTML = '<div class="admin-tools-row">' + searchBox + btns + '</div>';
+
+        if (searchKey) {
+          const input = container.querySelector('input[data-search-key]');
+          if (input) {
+            input.addEventListener('input', function() {
+              searchState[searchKey] = this.value;
+              refreshCurrentSection();
+            });
+          }
+        }
       }
 
       function loadStats() {
@@ -968,16 +1556,31 @@
           { action: 'usuario-add', className: 'admin-btn-primary', label: 'Agregar usuario', cap: 'usuarios.manage' },
           { action: 'empleado-add', className: 'admin-btn-primary', label: 'Agregar empleado', cap: 'usuarios.manage' },
           { action: 'usuario-refresh', className: 'admin-btn-secondary', label: 'Actualizar lista' },
-        ]);
+        ], { searchKey: 'usuarios', placeholder: 'Buscar por nombre, correo, usuario o rol' });
 
-        const users = LocalDB.getUsers();
+        const users = applySearch(LocalDB.getUsers(), 'usuarios', function(user) {
+          return [user.nombre, user.apellido, user.username, user.email, user.role].join(' ');
+        });
         renderCards('usuariosGrid', users, function(user) {
-          return '<article class="admin-card">' +
-            '<h3>' + escapeHtml((user.nombre || '') + ' ' + (user.apellido || '')) + '</h3>' +
-            '<p><strong>Usuario:</strong> ' + escapeHtml(user.username) + '</p>' +
-            '<p><strong>Correo:</strong> ' + escapeHtml(user.email) + '</p>' +
-            '<p><strong>Rol:</strong> ' + escapeHtml(user.role || 'Usuario') + '</p>' +
-            '<p><strong>Permisos extra:</strong> ' + escapeHtml(permissionsToText(user.customPermissions)) + '</p>' +
+          const displayName = ((user.nombre || '') + ' ' + (user.apellido || '')).trim() || user.username || 'Usuario';
+          const role = user.role || 'Usuario';
+          const cover = role === 'Admin'
+            ? 'assets/imgs/barranquilla_caribe/bq_caribe_02_gdtcSQi7B1E.jpg'
+            : (role === 'Dueño'
+              ? 'assets/imgs/barranquilla_caribe/bq_caribe_03_d-0GeId5czM.jpg'
+              : 'assets/imgs/barranquilla_caribe/bq_caribe_01_kiq2TSTeH0o.jpg');
+          return '<article class="admin-card admin-list-card">' +
+            '<div class="admin-media"><img src="' + escapeHtml(cover) + '" alt="Usuario"></div>' +
+            '<div class="admin-card-body">' +
+            '<div class="admin-card-title">' +
+            '<h3>' + escapeHtml(displayName) + '</h3>' +
+            '<span class="admin-chip">' + escapeHtml(role) + '</span>' +
+            '</div>' +
+            '<div class="admin-meta">' +
+            '<div><strong>Usuario:</strong> ' + escapeHtml(user.username) + '</div>' +
+            '<div><strong>Correo:</strong> ' + escapeHtml(user.email) + '</div>' +
+            '<div><strong>Permisos extra:</strong> ' + escapeHtml(permissionsToText(user.customPermissions)) + '</div>' +
+            '</div>' +
             (can('usuarios.manage')
               ? '<div class="admin-card-actions">' +
                 '<button class="admin-btn admin-btn-secondary" data-action="usuario-role" data-id="' + user.id + '">Cambiar rol</button>' +
@@ -986,6 +1589,44 @@
                 '<button class="admin-btn admin-btn-danger" data-action="usuario-del" data-id="' + user.id + '">Eliminar</button>' +
                 '</div>'
               : '') +
+            '</div>' +
+            '</article>';
+        });
+      }
+
+      function loadItinerarios() {
+        bindSectionTools('itinerariosTools', [
+          { action: 'itinerario-add', className: 'admin-btn-primary', label: 'Agregar itinerario', cap: 'itinerarios.manage' },
+          { action: 'itinerario-refresh', className: 'admin-btn-secondary', label: 'Actualizar lista', cap: 'itinerarios.manage' },
+        ], { searchKey: 'itinerarios', placeholder: 'Buscar por nombre del itinerario o dueño' });
+
+        const rows = applySearch(LocalDB.getItineraries(), 'itinerarios', function(row) {
+          return [row.nombre, row.ownerName, row.ownerEmail].join(' ');
+        });
+        renderCards('itinerariosGrid', rows, function(row) {
+          const cover = 'assets/banner/desc_barranquilla.png';
+          const title = row && row.nombre ? row.nombre : 'Itinerario';
+          const owner = row && row.ownerName ? row.ownerName : (row && row.ownerEmail ? row.ownerEmail : 'N/D');
+          const itemsCount = row && Array.isArray(row.items) ? row.items.length : 0;
+          const updated = row && row.updatedAt ? new Date(Number(row.updatedAt)).toLocaleString('es-CO') : '-';
+
+          return '<article class="admin-card admin-list-card">' +
+            '<div class="admin-media"><img src="' + escapeHtml(cover) + '" alt="Itinerario"></div>' +
+            '<div class="admin-card-body">' +
+            '<div class="admin-card-title">' +
+            '<h3>' + escapeHtml(title) + '</h3>' +
+            '<span class="admin-chip">' + itemsCount + ' item' + (itemsCount !== 1 ? 's' : '') + '</span>' +
+            '</div>' +
+            '<div class="admin-meta">' +
+            '<div><strong>Dueño:</strong> ' + escapeHtml(owner) + '</div>' +
+            '<div><strong>Actualizado:</strong> ' + escapeHtml(updated) + '</div>' +
+            '</div>' +
+            '<div class="admin-card-actions">' +
+            '<button class="admin-btn admin-btn-secondary" data-action="itinerario-open" data-id="' + escapeHtml(row.id) + '">Abrir</button>' +
+            '<button class="admin-btn admin-btn-secondary" data-action="itinerario-rename" data-id="' + escapeHtml(row.id) + '">Renombrar</button>' +
+            '<button class="admin-btn admin-btn-danger" data-action="itinerario-del" data-id="' + escapeHtml(row.id) + '">Eliminar</button>' +
+            '</div>' +
+            '</div>' +
             '</article>';
         });
       }
@@ -994,22 +1635,33 @@
         bindSectionTools('hotelesTools', [
           { action: 'hotel-add', className: 'admin-btn-primary', label: 'Agregar hotel', cap: 'hoteles.manage' },
           { action: 'hotel-refresh', className: 'admin-btn-secondary', label: 'Actualizar lista' },
-        ]);
+        ], { searchKey: 'hoteles', placeholder: 'Buscar por hotel, zona, dirección o correo' });
 
-        const hotels = LocalDB.getHotels();
+        const hotels = applySearch(LocalDB.getHotels(), 'hoteles', function(hotel) {
+          return [hotel.nombre, hotel.zona, hotel.direccion, hotel.email, hotel.telefono].join(' ');
+        });
         renderCards('hotelesGrid', hotels, function(hotel) {
-          return '<article class="admin-card">' +
+          const cover = hotel.imagen || 'assets/imgs/servicios_turisticos_img.jpg';
+          return '<article class="admin-card admin-list-card">' +
+            '<div class="admin-media"><img src="' + escapeHtml(cover) + '" alt="Hotel"></div>' +
+            '<div class="admin-card-body">' +
+            '<div class="admin-card-title">' +
             '<h3>' + escapeHtml(hotel.nombre) + '</h3>' +
-            '<p><strong>Zona:</strong> ' + escapeHtml(hotel.zona || 'N/D') + '</p>' +
-            '<p><strong>Categoría:</strong> ' + starsMarkup(hotel.tipo) + '</p>' +
-            '<p><strong>Dirección:</strong> ' + escapeHtml(hotel.direccion || 'N/D') + '</p>' +
-            '<p><strong>Contacto:</strong> ' + escapeHtml((hotel.telefono || '-') + ' / ' + (hotel.email || '-')) + '</p>' +
+            '<span class="admin-chip">' + escapeHtml(hotel.zona || 'Zona') + '</span>' +
+            '</div>' +
+            '<div class="admin-meta">' +
+            '<div><strong>Categoría:</strong> ' + starsMarkup(hotel.tipo) + '</div>' +
+            '<div><strong>Puntuación:</strong> ' + escapeHtml(String(hotel.puntuacion || '-')) + '</div>' +
+            '<div><strong>Dirección:</strong> ' + escapeHtml(hotel.direccion || 'N/D') + '</div>' +
+            '<div><strong>Contacto:</strong> ' + escapeHtml((hotel.telefono || '-') + ' / ' + (hotel.email || '-')) + '</div>' +
+            '</div>' +
             (can('hoteles.manage')
               ? '<div class="admin-card-actions">' +
                 '<button class="admin-btn admin-btn-secondary" data-action="hotel-edit" data-id="' + hotel.id + '">Editar</button>' +
                 '<button class="admin-btn admin-btn-danger" data-action="hotel-del" data-id="' + hotel.id + '">Eliminar</button>' +
                 '</div>'
               : '') +
+            '</div>' +
             '</article>';
         });
       }
@@ -1018,21 +1670,33 @@
         bindSectionTools('agenciasTools', [
           { action: 'agencia-add', className: 'admin-btn-primary', label: 'Agregar agencia', cap: 'agencias.manage' },
           { action: 'agencia-refresh', className: 'admin-btn-secondary', label: 'Actualizar lista' },
-        ]);
+        ], { searchKey: 'agencias', placeholder: 'Buscar por agencia, especialidad, correo o teléfono' });
 
-        const agencies = LocalDB.getAgencies();
+        const agencies = applySearch(LocalDB.getAgencies(), 'agencias', function(agency) {
+          return [agency.nombre, agency.especialidad, agency.email, agency.telefono, agency.horario].join(' ');
+        });
         renderCards('agenciasGrid', agencies, function(agency) {
-          return '<article class="admin-card">' +
+          const cover = 'assets/banner/desc_barranquilla.png';
+          return '<article class="admin-card admin-list-card">' +
+            '<div class="admin-media"><img src="' + escapeHtml(cover) + '" alt="Agencia"></div>' +
+            '<div class="admin-card-body">' +
+            '<div class="admin-card-title">' +
             '<h3>' + escapeHtml(agency.nombre) + '</h3>' +
-            '<p><strong>Especialidad:</strong> ' + escapeHtml(agency.especialidad || 'General') + '</p>' +
-            '<p><strong>Teléfono:</strong> ' + escapeHtml(agency.telefono || '-') + '</p>' +
-            '<p><strong>Correo:</strong> ' + escapeHtml(agency.email || '-') + '</p>' +
+            '<span class="admin-chip">Agencia</span>' +
+            '</div>' +
+            '<div class="admin-meta">' +
+            '<div><strong>Especialidad:</strong> ' + escapeHtml(agency.especialidad || 'General') + '</div>' +
+            '<div><strong>Horario:</strong> ' + escapeHtml(agency.horario || '-') + '</div>' +
+            '<div><strong>Teléfono:</strong> ' + escapeHtml(agency.telefono || '-') + '</div>' +
+            '<div><strong>Correo:</strong> ' + escapeHtml(agency.email || '-') + '</div>' +
+            '</div>' +
             (can('agencias.manage')
               ? '<div class="admin-card-actions">' +
                 '<button class="admin-btn admin-btn-secondary" data-action="agencia-edit" data-id="' + agency.id + '">Editar</button>' +
                 '<button class="admin-btn admin-btn-danger" data-action="agencia-del" data-id="' + agency.id + '">Eliminar</button>' +
                 '</div>'
               : '') +
+            '</div>' +
             '</article>';
         });
       }
@@ -1041,18 +1705,29 @@
         bindSectionTools('eventosTools', [
           { action: 'evento-add', className: 'admin-btn-primary', label: 'Agregar evento', cap: 'eventos.create' },
           { action: 'evento-refresh', className: 'admin-btn-secondary', label: 'Actualizar lista' },
-        ]);
+        ], { searchKey: 'eventos', placeholder: 'Buscar por nombre, categoría, fecha o lugar' });
 
-        const events = LocalDB.getEvents();
+        const events = applySearch(LocalDB.getEvents(), 'eventos', function(eventItem) {
+          return [eventItem.nombre, eventItem.categoria, eventItem.fecha, eventItem.hora, eventItem.lugar, eventItem.ubicacion].join(' ');
+        });
         renderCards('eventosGrid', events, function(eventItem) {
-          return '<article class="admin-card">' +
+          const cover = 'assets/banner/agenda_cultural.png';
+          return '<article class="admin-card admin-list-card">' +
+            '<div class="admin-media"><img src="' + escapeHtml(cover) + '" alt="Evento"></div>' +
+            '<div class="admin-card-body">' +
+            '<div class="admin-card-title">' +
             '<h3>' + escapeHtml(eventItem.nombre) + '</h3>' +
-            '<p><strong>Categoría:</strong> ' + escapeHtml(eventItem.categoria || '-') + '</p>' +
-            '<p><strong>Fecha:</strong> ' + escapeHtml((eventItem.fecha || '-') + ' ' + (eventItem.hora || '')) + '</p>' +
-            '<p><strong>Lugar:</strong> ' + escapeHtml(eventItem.lugar || '-') + '</p>' +
+            '<span class="admin-chip">' + escapeHtml(eventItem.categoria || 'Evento') + '</span>' +
+            '</div>' +
+            '<div class="admin-meta">' +
+            '<div><strong>Fecha:</strong> ' + escapeHtml((eventItem.fecha || '-') + ' ' + (eventItem.hora || '')) + '</div>' +
+            '<div><strong>Lugar:</strong> ' + escapeHtml(eventItem.lugar || '-') + '</div>' +
+            '<div><strong>Ubicación:</strong> ' + escapeHtml(eventItem.ubicacion || '-') + '</div>' +
+            '</div>' +
             '<div class="admin-card-actions">' +
             (can('eventos.edit') ? '<button class="admin-btn admin-btn-secondary" data-action="evento-edit" data-id="' + eventItem.id + '">Editar</button>' : '') +
             (can('eventos.delete') ? '<button class="admin-btn admin-btn-danger" data-action="evento-del" data-id="' + eventItem.id + '">Eliminar</button>' : '') +
+            '</div>' +
             '</div>' +
             '</article>';
         });
@@ -1070,9 +1745,11 @@
       function loadReservas() {
         bindSectionTools('reservasTools', [
           { action: 'reservas-refresh', className: 'admin-btn-secondary', label: 'Actualizar lista' },
-        ]);
+        ], { searchKey: 'reservas', placeholder: 'Buscar por nombre, email, tema o estado' });
 
-        const requests = LocalDB.getContactRequests().map(withStatus);
+        const requests = applySearch(LocalDB.getContactRequests().map(withStatus), 'reservas', function(item) {
+          return [item.nombre, item.email, item.tema, item.status, item.mensaje].join(' ');
+        });
         const reservas = requests.filter(function(item) {
           const topic = normalizeToken(item.tema);
           return topic.includes('hotel') || topic.includes('reserva') || topic.includes('agencia');
@@ -1084,15 +1761,23 @@
         }
 
         renderCards('reservasGrid', reservas, function(item) {
-          return '<article class="admin-card">' +
+          const cover = 'assets/banner/turismo_sostenible.jpg';
+          return '<article class="admin-card admin-list-card">' +
+            '<div class="admin-media"><img src="' + escapeHtml(cover) + '" alt="Solicitud"></div>' +
+            '<div class="admin-card-body">' +
+            '<div class="admin-card-title">' +
             '<h3>Solicitud #' + escapeHtml(item.id) + '</h3>' +
-            '<p><strong>Nombre:</strong> ' + escapeHtml(item.nombre || '-') + '</p>' +
-            '<p><strong>Email:</strong> ' + escapeHtml(item.email || '-') + '</p>' +
-            '<p><strong>Tema:</strong> ' + escapeHtml(item.tema || '-') + '</p>' +
-            '<p><strong>Estado:</strong> ' + escapeHtml(item.status || 'Pendiente') + '</p>' +
+            '<span class="admin-chip">' + escapeHtml(item.status || 'Pendiente') + '</span>' +
+            '</div>' +
+            '<div class="admin-meta">' +
+            '<div><strong>Nombre:</strong> ' + escapeHtml(item.nombre || '-') + '</div>' +
+            '<div><strong>Email:</strong> ' + escapeHtml(item.email || '-') + '</div>' +
+            '<div><strong>Tema:</strong> ' + escapeHtml(item.tema || '-') + '</div>' +
+            '</div>' +
             '<div class="admin-card-actions">' +
             (can('solicitudes.update') ? '<button class="admin-btn admin-btn-secondary" data-action="req-toggle" data-id="' + item.id + '">Cambiar estado</button>' : '') +
             (can('solicitudes.delete') ? '<button class="admin-btn admin-btn-danger" data-action="req-del" data-id="' + item.id + '">Eliminar</button>' : '') +
+            '</div>' +
             '</div>' +
             '</article>';
         });
@@ -1101,20 +1786,30 @@
       function loadContactos() {
         bindSectionTools('contactosTools', [
           { action: 'contactos-refresh', className: 'admin-btn-secondary', label: 'Actualizar lista' },
-        ]);
+        ], { searchKey: 'contactos', placeholder: 'Buscar por nombre, correo, teléfono, tema o mensaje' });
 
-        const contacts = LocalDB.getContactRequests().map(withStatus);
+        const contacts = applySearch(LocalDB.getContactRequests().map(withStatus), 'contactos', function(item) {
+          return [item.nombre, item.email, item.telefono, item.tema, item.status, item.mensaje].join(' ');
+        });
         renderCards('contactosGrid', contacts, function(item) {
-          return '<article class="admin-card">' +
+          const cover = 'assets/banner/nosotros.png';
+          return '<article class="admin-card admin-list-card">' +
+            '<div class="admin-media"><img src="' + escapeHtml(cover) + '" alt="Contacto"></div>' +
+            '<div class="admin-card-body">' +
+            '<div class="admin-card-title">' +
             '<h3>' + escapeHtml(item.nombre || 'Sin nombre') + '</h3>' +
-            '<p><strong>Correo:</strong> ' + escapeHtml(item.email || '-') + '</p>' +
-            '<p><strong>Teléfono:</strong> ' + escapeHtml(item.telefono || '-') + '</p>' +
-            '<p><strong>Tema:</strong> ' + escapeHtml(item.tema || '-') + '</p>' +
-            '<p><strong>Estado:</strong> ' + escapeHtml(item.status || 'Pendiente') + '</p>' +
-            '<p><strong>Mensaje:</strong> ' + escapeHtml(item.mensaje || '-') + '</p>' +
+            '<span class="admin-chip">' + escapeHtml(item.status || 'Pendiente') + '</span>' +
+            '</div>' +
+            '<div class="admin-meta">' +
+            '<div><strong>Correo:</strong> ' + escapeHtml(item.email || '-') + '</div>' +
+            '<div><strong>Teléfono:</strong> ' + escapeHtml(item.telefono || '-') + '</div>' +
+            '<div><strong>Tema:</strong> ' + escapeHtml(item.tema || '-') + '</div>' +
+            '<div><strong>Mensaje:</strong> ' + escapeHtml(item.mensaje || '-') + '</div>' +
+            '</div>' +
             '<div class="admin-card-actions">' +
             (can('solicitudes.update') ? '<button class="admin-btn admin-btn-secondary" data-action="req-toggle" data-id="' + item.id + '">Cambiar estado</button>' : '') +
             (can('solicitudes.delete') ? '<button class="admin-btn admin-btn-danger" data-action="req-del" data-id="' + item.id + '">Eliminar</button>' : '') +
+            '</div>' +
             '</div>' +
             '</article>';
         });
@@ -1157,6 +1852,7 @@
 
       function loadSectionData(section) {
         if (section === 'dashboard') loadStats();
+        if (section === 'itinerarios') loadItinerarios();
         if (section === 'usuarios') loadUsuarios();
         if (section === 'hoteles') loadHoteles();
         if (section === 'agencias') loadAgencias();
@@ -1164,6 +1860,92 @@
         if (section === 'reservas') loadReservas();
         if (section === 'contactos') loadContactos();
         if (section === 'reportes') loadReportes();
+      }
+
+      function handleItinerariosTools(action) {
+        if (!can('itinerarios.manage')) {
+          deny('itinerarios.manage', 'administrar itinerarios');
+          return;
+        }
+        if (action === 'itinerario-add') {
+          const nombre = promptField('Nombre del itinerario', 'Mi itinerario', true);
+          if (!nombre) return;
+          const ownerNameDefault = ((session.nombre || '') + ' ' + (session.apellido || '')).trim() || session.username || 'Administrador';
+          const ownerName = promptField('Dueño (nombre)', ownerNameDefault, true);
+          if (!ownerName) return;
+          const ownerEmail = promptField('Dueño (correo)', session.email || 'admin@puertacaribe.local', true);
+          if (!ownerEmail) return;
+
+          const rows = LocalDB.getItineraries();
+          const list = Array.isArray(rows) ? rows.slice() : [];
+          list.unshift({
+            id: nextId(list),
+            nombre: nombre,
+            ownerName: ownerName,
+            ownerEmail: ownerEmail,
+            items: [],
+            updatedAt: Date.now(),
+          });
+          LocalDB.saveItineraries(list);
+          loadItinerarios();
+          loadStats();
+          showMessage('Itinerario agregado.', 'success');
+          return;
+        }
+        if (action === 'itinerario-refresh') {
+          loadItinerarios();
+          return;
+        }
+      }
+
+      function handleItinerarioCardAction(action, id) {
+        if (!can('itinerarios.manage')) {
+          deny('itinerarios.manage', 'administrar itinerarios');
+          return;
+        }
+        const all = LocalDB.getItineraries();
+        const list = Array.isArray(all) ? all.slice() : [];
+        const idx = list.findIndex(function(row) { return String(row.id) === String(id); });
+        const row = idx >= 0 ? list[idx] : null;
+        if (!row) {
+          showMessage('No se encontró el itinerario.', 'error');
+          return;
+        }
+
+        if (action === 'itinerario-open') {
+          try {
+            localStorage.setItem('pc_itinerary_draft_v1', JSON.stringify({
+              name: String(row.nombre || 'Mi itinerario'),
+              items: Array.isArray(row.items) ? row.items : [],
+              updatedAt: Date.now(),
+            }));
+          } catch (e) {}
+          window.open('itinerario.html', '_blank');
+          return;
+        }
+
+        if (action === 'itinerario-rename') {
+          const nextName = prompt('Nuevo nombre del itinerario', String(row.nombre || 'Mi itinerario'));
+          if (!nextName) return;
+          row.nombre = String(nextName).trim() || row.nombre;
+          row.updatedAt = Date.now();
+          list[idx] = row;
+          LocalDB.saveItineraries(list);
+          loadItinerarios();
+          loadStats();
+          showMessage('Itinerario actualizado.', 'success');
+          return;
+        }
+
+        if (action === 'itinerario-del') {
+          if (!window.confirm('¿Eliminar este itinerario?')) return;
+          list.splice(idx, 1);
+          LocalDB.saveItineraries(list);
+          loadItinerarios();
+          loadStats();
+          showMessage('Itinerario eliminado.', 'success');
+          return;
+        }
       }
 
       function promptField(label, initialValue, required) {
@@ -1179,7 +1961,7 @@
 
       function handleUsersTools(action) {
         if (!can('usuarios.manage')) {
-          showMessage('Tu rol no tiene permisos para administrar usuarios.', 'error');
+          deny('usuarios.manage', 'administrar usuarios');
           return;
         }
         if (action === 'usuario-refresh') {
@@ -1192,7 +1974,7 @@
 
       function handleUserCardAction(action, id) {
         if (!can('usuarios.manage')) {
-          showMessage('Tu rol no tiene permisos para esta acción.', 'error');
+          deny('usuarios.manage', 'administrar usuarios');
           return;
         }
         const users = LocalDB.getUsers();
@@ -1255,9 +2037,9 @@
         }
       }
 
-      function handleHotelSubmit(mode) {
+      function handleHotelsTools(action) {
         if (!can('hoteles.manage')) {
-          showMessage('Tu rol no tiene permisos para administrar hoteles.', 'error');
+          deny('hoteles.manage', 'administrar hoteles');
           return;
         }
         if (action === 'hotel-refresh') {
@@ -1268,9 +2050,9 @@
         showHotelForm('create', null);
       }
 
-      function handleHotelCardAction(action, id) {
+      async function handleHotelCardAction(action, id) {
         if (!can('hoteles.manage')) {
-          showMessage('Tu rol no tiene permisos para esta accion.', 'error');
+          deny('hoteles.manage', 'administrar hoteles');
           return;
         }
         const rows = LocalDB.getHotels();
@@ -1280,8 +2062,28 @@
 
         if (action === 'hotel-del') {
           if (!window.confirm('Eliminar hotel ' + item.nombre + '?')) return;
+
+          if (isSupabaseMode()) {
+            if (!(window.SupabaseService && window.SupabaseService.deleteHotel)) {
+              showMessage('Error: Supabase no disponible para eliminar hoteles.', 'error');
+              return;
+            }
+            try {
+              await window.SupabaseService.deleteHotel(item);
+            } catch (err) {
+              console.error('Supabase hotel delete failed', err);
+              const message = formatSupabaseError(err);
+              if (message.indexOf('registro no encontrado por id') >= 0) {
+                showMessage('No se pudo eliminar en Supabase (0 filas afectadas). Revisa policy DELETE/RLS para listados.', 'error');
+                return;
+              }
+              showMessage('No se pudo eliminar en Supabase: ' + message, 'error');
+              return;
+            }
+          }
+
           LocalDB.saveHotels(rows.filter(function(row) { return String(row.id) !== String(id); }));
-          showMessage('Hotel eliminado.', 'success');
+          showMessage(isSupabaseMode() ? 'Hotel eliminado en Supabase.' : 'Hotel eliminado.', 'success');
           refreshCurrentSection();
           return;
         }
@@ -1362,7 +2164,7 @@
         refreshCurrentSection();
       }
 
-      function submitHotelModal() {
+      async function submitHotelModal() {
         const fd = new FormData(modalForm);
         const nombre = String(fd.get('nombre') || '').trim();
         const zona = String(fd.get('zona') || '').trim();
@@ -1378,20 +2180,53 @@
           zona: zona,
           tipo: starsToType(categoria),
           puntuacion: puntuacion || '4',
+          status: 'published',
           telefono: String(fd.get('telefono') || '').trim(),
           email: String(fd.get('email') || '').trim(),
           direccion: String(fd.get('direccion') || '').trim(),
           precioDesde: String(fd.get('precioDesde') || '').trim() || '$250.000',
           destaque: String(fd.get('destaque') || '').trim() || 'Alojamiento recomendado',
-          imagen: String(fd.get('imagen') || '').trim() || 'assets/imgs/servicios_turisticos_img.jpg',
+          imagen: (function() {
+            const raw = String(fd.get('imagen') || '').trim();
+            const norm = raw.toLowerCase();
+            if (!raw) return 'assets/imgs/servicios_turisticos_img.jpg';
+            if (norm.includes('fakepath') || norm.startsWith('c:') || norm.startsWith('file:')) {
+              return 'assets/imgs/servicios_turisticos_img.jpg';
+            }
+            return raw;
+          })(),
         };
 
         const rows = LocalDB.getHotels();
         if (modalState.mode === 'create') {
-          rows.push(Object.assign({ id: nextId(rows) }, payload));
+          const record = Object.assign({ id: newRecordId(rows) }, payload);
+          rows.push(record);
           LocalDB.saveHotels(rows);
+
+          let savedToSupabase = null;
+
+          const supabaseEnabled = isSupabaseMode();
+          if (supabaseEnabled) {
+            if (window.SupabaseService && window.SupabaseService.upsertHotel) {
+              try {
+                await window.SupabaseService.upsertHotel(record);
+                savedToSupabase = true;
+              } catch (err) {
+                console.error('Supabase hotel upsert failed', err);
+                savedToSupabase = false;
+                showMessage('Guardado local. Supabase fallo: ' + formatSupabaseError(err), 'error');
+              }
+            } else {
+              savedToSupabase = false;
+              showMessage('Guardado local. Supabase no disponible para hoteles.', 'error');
+            }
+          }
+
           closeModal();
-          showMessage('Hotel agregado.', 'success');
+          if (savedToSupabase === true) showMessage('Hotel guardado en Supabase.', 'success');
+          else if (savedToSupabase === false) {
+            // mantener el error visible (no sobreescribir con success)
+          } else showMessage('Hotel agregado.', 'success');
           refreshCurrentSection();
           return;
         }
@@ -1403,12 +2238,35 @@
         }
         rows[idx] = Object.assign({}, rows[idx], payload);
         LocalDB.saveHotels(rows);
+
+        let savedToSupabase = null;
+
+        const supabaseEnabled = isSupabaseMode();
+        if (supabaseEnabled) {
+          if (window.SupabaseService && window.SupabaseService.upsertHotel) {
+            try {
+              await window.SupabaseService.upsertHotel(rows[idx]);
+              savedToSupabase = true;
+            } catch (err) {
+              console.error('Supabase hotel upsert failed', err);
+              savedToSupabase = false;
+              showMessage('Guardado local. Supabase fallo: ' + formatSupabaseError(err), 'error');
+            }
+          } else {
+            savedToSupabase = false;
+            showMessage('Guardado local. Supabase no disponible para hoteles.', 'error');
+          }
+        }
+
         closeModal();
-        showMessage('Hotel actualizado.', 'success');
+        if (savedToSupabase === true) showMessage('Hotel actualizado en Supabase.', 'success');
+        else if (savedToSupabase === false) {
+          // mantener el error visible
+        } else showMessage('Hotel actualizado.', 'success');
         refreshCurrentSection();
       }
 
-      function submitAgencyModal() {
+      async function submitAgencyModal() {
         const fd = new FormData(modalForm);
         const nombre = String(fd.get('nombre') || '').trim();
         if (!nombre) {
@@ -1421,15 +2279,41 @@
           especialidad: String(fd.get('especialidad') || '').trim() || 'Asesoría de viaje',
           telefono: String(fd.get('telefono') || '').trim(),
           email: String(fd.get('email') || '').trim(),
+          status: 'published',
+          fecha: String(fd.get('fecha') || '').trim(),
           horario: String(fd.get('horario') || '').trim(),
         };
 
         const rows = LocalDB.getAgencies();
         if (modalState.mode === 'create') {
-          rows.push(Object.assign({ id: nextId(rows) }, payload));
+          const record = Object.assign({ id: newRecordId(rows) }, payload);
+          rows.push(record);
           LocalDB.saveAgencies(rows);
+
+          let savedToSupabase = null;
+
+          const supabaseEnabled = isSupabaseMode();
+          if (supabaseEnabled) {
+            if (window.SupabaseService && window.SupabaseService.upsertAgency) {
+              try {
+                await window.SupabaseService.upsertAgency(record);
+                savedToSupabase = true;
+              } catch (err) {
+                console.error('Supabase agency upsert failed', err);
+                savedToSupabase = false;
+                showMessage('Guardado local. Supabase fallo: ' + formatSupabaseError(err), 'error');
+              }
+            } else {
+              savedToSupabase = false;
+              showMessage('Guardado local. Supabase no disponible para agencias.', 'error');
+            }
+          }
+
           closeModal();
-          showMessage('Agencia agregada.', 'success');
+          if (savedToSupabase === true) showMessage('Agencia guardada en Supabase.', 'success');
+          else if (savedToSupabase === false) {
+            // mantener el error visible
+          } else showMessage('Agencia agregada.', 'success');
           refreshCurrentSection();
           return;
         }
@@ -1441,38 +2325,112 @@
         }
         rows[idx] = Object.assign({}, rows[idx], payload);
         LocalDB.saveAgencies(rows);
+
+        let savedToSupabase = null;
+
+        const supabaseEnabled = isSupabaseMode();
+        if (supabaseEnabled) {
+          if (window.SupabaseService && window.SupabaseService.upsertAgency) {
+            try {
+              await window.SupabaseService.upsertAgency(rows[idx]);
+              savedToSupabase = true;
+            } catch (err) {
+              console.error('Supabase agency upsert failed', err);
+              savedToSupabase = false;
+              showMessage('Guardado local. Supabase fallo: ' + formatSupabaseError(err), 'error');
+            }
+          } else {
+            savedToSupabase = false;
+            showMessage('Guardado local. Supabase no disponible para agencias.', 'error');
+          }
+        }
+
         closeModal();
-        showMessage('Agencia actualizada.', 'success');
+        if (savedToSupabase === true) showMessage('Agencia actualizada en Supabase.', 'success');
+        else if (savedToSupabase === false) {
+          // mantener el error visible
+        } else showMessage('Agencia actualizada.', 'success');
         refreshCurrentSection();
       }
 
-      function submitEventModal() {
+      async function submitEventModal() {
         const fd = new FormData(modalForm);
         const nombre = String(fd.get('nombre') || '').trim();
         const categoria = String(fd.get('categoria') || '').trim();
-        const fecha = String(fd.get('fecha') || '').trim();
+        const fechaInicio = String(fd.get('fechaInicio') || '').trim();
+        const horaInicio = String(fd.get('horaInicio') || '').trim().slice(0, 5);
+        const fechaFin = String(fd.get('fechaFin') || '').trim();
+        const horaFin = String(fd.get('horaFin') || '').trim().slice(0, 5);
         const lugar = String(fd.get('lugar') || '').trim();
-        if (!nombre || !categoria || !fecha || !lugar) {
-          showMessage('Completa nombre, categoria, fecha y lugar.', 'error');
+        if (!nombre || !categoria || !fechaInicio || !horaInicio || !fechaFin || !horaFin || !lugar) {
+          showMessage('Completa nombre, categoría, inicio/fin y lugar.', 'error');
+          return;
+        }
+
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(fechaInicio) || !/^\d{4}-\d{2}-\d{2}$/.test(fechaFin)) {
+          showMessage('Fecha inválida.', 'error');
+          return;
+        }
+        if (!/^\d{2}:\d{2}$/.test(horaInicio) || !/^\d{2}:\d{2}$/.test(horaFin)) {
+          showMessage('Hora inválida.', 'error');
           return;
         }
 
         const payload = {
           nombre: nombre,
           categoria: categoria,
-          fecha: fecha,
-          hora: String(fd.get('hora') || '').trim() || '18:00',
+          status: 'published',
+          fecha_inicio: fechaInicio,
+          hora_inicio: horaInicio,
+          fecha_fin: fechaFin,
+          hora_fin: horaFin,
+          // Backward compatibility: mantener fecha/hora como inicio para vistas existentes
+          fecha: fechaInicio,
+          hora: horaInicio,
           lugar: lugar,
           ubicacion: String(fd.get('ubicacion') || '').trim() || 'Barranquilla',
           descripcion: String(fd.get('descripcion') || '').trim() || 'Evento local',
+          location: (function() {
+            const raw = String(fd.get('eventCoords') || '').trim();
+            const parts = raw.split(',');
+            const lat = Number(String(parts[0] || '').trim());
+            const lng = Number(String(parts[1] || '').trim());
+            if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+            return { lat: lat, lng: lng };
+          })(),
         };
 
         const rows = LocalDB.getEvents();
         if (modalState.mode === 'create') {
-          rows.push(Object.assign({ id: nextId(rows) }, payload));
+          const record = Object.assign({ id: newRecordId(rows) }, payload);
+          rows.push(record);
           LocalDB.saveEvents(rows);
+
+          let savedToSupabase = null;
+
+          const supabaseEnabled = isSupabaseMode();
+          if (supabaseEnabled) {
+            if (window.SupabaseService && window.SupabaseService.upsertEvent) {
+              try {
+                const data = await window.SupabaseService.upsertEvent(record);
+                console.log('Event upserted to Supabase:', data);
+                savedToSupabase = true;
+              } catch (err) {
+                console.error('Supabase event upsert failed', err);
+                savedToSupabase = false;
+                showMessage('Guardado local. Supabase fallo: ' + formatSupabaseError(err), 'error');
+              }
+            } else {
+              savedToSupabase = false;
+              showMessage('Guardado local. Supabase no disponible para eventos.', 'error');
+            }
+          }
+
           closeModal();
-          showMessage('Evento agregado.', 'success');
+          if (savedToSupabase === true) showMessage('Evento guardado en Supabase.', 'success');
+          else if (savedToSupabase === false) {
+            // mantener el error visible
+          } else showMessage('Evento creado.', 'success');
           refreshCurrentSection();
           return;
         }
@@ -1484,14 +2442,37 @@
         }
         rows[idx] = Object.assign({}, rows[idx], payload);
         LocalDB.saveEvents(rows);
+
+        let savedToSupabase = null;
+
+        const supabaseEnabled = isSupabaseMode();
+        if (supabaseEnabled) {
+          if (window.SupabaseService && window.SupabaseService.upsertEvent) {
+            try {
+              await window.SupabaseService.upsertEvent(rows[idx]);
+              savedToSupabase = true;
+            } catch (err) {
+              console.error('Supabase event upsert failed', err);
+              savedToSupabase = false;
+              showMessage('Guardado local. Supabase fallo: ' + formatSupabaseError(err), 'error');
+            }
+          } else {
+            savedToSupabase = false;
+            showMessage('Guardado local. Supabase no disponible para eventos.', 'error');
+          }
+        }
+
         closeModal();
-        showMessage('Evento actualizado.', 'success');
+        if (savedToSupabase === true) showMessage('Evento actualizado en Supabase.', 'success');
+        else if (savedToSupabase === false) {
+          // mantener el error visible
+        } else showMessage('Evento actualizado.', 'success');
         refreshCurrentSection();
       }
 
       function handleAgenciesTools(action) {
         if (!can('agencias.manage')) {
-          showMessage('Tu rol no tiene permisos para administrar agencias.', 'error');
+          deny('agencias.manage', 'administrar agencias');
           return;
         }
         if (action === 'agencia-refresh') {
@@ -1502,9 +2483,9 @@
         showAgencyForm('create', null);
       }
 
-      function handleAgencyCardAction(action, id) {
+      async function handleAgencyCardAction(action, id) {
         if (!can('agencias.manage')) {
-          showMessage('Tu rol no tiene permisos para esta accion.', 'error');
+          deny('agencias.manage', 'administrar agencias');
           return;
         }
         const rows = LocalDB.getAgencies();
@@ -1514,8 +2495,28 @@
 
         if (action === 'agencia-del') {
           if (!window.confirm('Eliminar agencia ' + item.nombre + '?')) return;
+
+          if (isSupabaseMode()) {
+            if (!(window.SupabaseService && window.SupabaseService.deleteAgency)) {
+              showMessage('Error: Supabase no disponible para eliminar agencias.', 'error');
+              return;
+            }
+            try {
+              await window.SupabaseService.deleteAgency(item);
+            } catch (err) {
+              console.error('Supabase agency delete failed', err);
+              const message = formatSupabaseError(err);
+              if (message.indexOf('registro no encontrado por id') >= 0) {
+                showMessage('No se pudo eliminar en Supabase (0 filas afectadas). Revisa policy DELETE/RLS para listados.', 'error');
+                return;
+              }
+              showMessage('No se pudo eliminar en Supabase: ' + message, 'error');
+              return;
+            }
+          }
+
           LocalDB.saveAgencies(rows.filter(function(row) { return String(row.id) !== String(id); }));
-          showMessage('Agencia eliminada.', 'success');
+          showMessage(isSupabaseMode() ? 'Agencia eliminada en Supabase.' : 'Agencia eliminada.', 'success');
           refreshCurrentSection();
           return;
         }
@@ -1528,7 +2529,7 @@
 
       function handleEventsTools(action) {
         if (action === 'evento-add' && !can('eventos.create')) {
-          showMessage('Tu rol no puede crear eventos.', 'error');
+          deny('eventos.create', 'crear eventos');
           return;
         }
         if (action === 'evento-refresh') {
@@ -1539,7 +2540,7 @@
         showEventForm('create', null);
       }
 
-      function handleEventCardAction(action, id) {
+      async function handleEventCardAction(action, id) {
         const rows = LocalDB.getEvents();
         const idx = rows.findIndex(function(row) { return String(row.id) === String(id); });
         if (idx < 0) return;
@@ -1547,19 +2548,39 @@
 
         if (action === 'evento-del') {
           if (!can('eventos.delete')) {
-            showMessage('Tu rol no puede eliminar eventos.', 'error');
+            deny('eventos.delete', 'eliminar eventos');
             return;
           }
           if (!window.confirm('Eliminar evento ' + item.nombre + '?')) return;
+
+          if (isSupabaseMode()) {
+            if (!(window.SupabaseService && window.SupabaseService.deleteEvent)) {
+              showMessage('Error: Supabase no disponible para eliminar eventos.', 'error');
+              return;
+            }
+            try {
+              await window.SupabaseService.deleteEvent(item);
+            } catch (err) {
+              console.error('Supabase event delete failed', err);
+              const message = formatSupabaseError(err);
+              if (message.indexOf('registro no encontrado por id') >= 0) {
+                showMessage('No se pudo eliminar en Supabase (0 filas afectadas). Revisa policy DELETE/RLS para listados.', 'error');
+                return;
+              }
+              showMessage('No se pudo eliminar en Supabase: ' + message, 'error');
+              return;
+            }
+          }
+
           LocalDB.saveEvents(rows.filter(function(row) { return String(row.id) !== String(id); }));
-          showMessage('Evento eliminado.', 'success');
+          showMessage(isSupabaseMode() ? 'Evento eliminado en Supabase.' : 'Evento eliminado.', 'success');
           refreshCurrentSection();
           return;
         }
 
         if (action === 'evento-edit') {
           if (!can('eventos.edit')) {
-            showMessage('Tu rol no puede editar eventos.', 'error');
+            deny('eventos.edit', 'editar eventos');
             return;
           }
           showEventForm('edit', item);
@@ -1574,7 +2595,7 @@
 
         if (action === 'req-del') {
           if (!can('solicitudes.delete')) {
-            showMessage('Tu rol no puede eliminar solicitudes.', 'error');
+            deny('solicitudes.delete', 'eliminar solicitudes');
             return;
           }
           if (!window.confirm('Eliminar solicitud #' + id + '?')) return;
@@ -1586,7 +2607,7 @@
 
         if (action === 'req-toggle') {
           if (!can('solicitudes.update')) {
-            showMessage('Tu rol no puede actualizar solicitudes.', 'error');
+            deny('solicitudes.update', 'actualizar solicitudes');
             return;
           }
           rows[idx].status = normalizeToken(rows[idx].status) === 'atendido' ? 'Pendiente' : 'Atendido';
@@ -1641,7 +2662,8 @@
         const toolButton = e.target.closest('.admin-section-tools .admin-btn');
         if (toolButton) {
           const action = toolButton.dataset.action || '';
-          if (action.startsWith('usuario-')) handleUsersTools(action);
+          if (action.startsWith('itinerario-')) handleItinerariosTools(action);
+          if (action.startsWith('usuario-') || action.startsWith('empleado-')) handleUsersTools(action);
           if (action.startsWith('hotel-')) handleHotelsTools(action);
           if (action.startsWith('agencia-')) handleAgenciesTools(action);
           if (action.startsWith('evento-')) handleEventsTools(action);
@@ -1656,6 +2678,7 @@
         const action = cardButton.dataset.action || '';
         const id = cardButton.dataset.id;
         if (!id) return;
+        if (action.startsWith('itinerario-')) handleItinerarioCardAction(action, id);
         if (action.startsWith('usuario-')) handleUserCardAction(action, id);
         if (action.startsWith('hotel-')) handleHotelCardAction(action, id);
         if (action.startsWith('agencia-')) handleAgencyCardAction(action, id);
@@ -1665,10 +2688,15 @@
 
       modalForm.addEventListener('submit', function(e) {
         e.preventDefault();
-        if (modalState.type === 'user') submitUserModal();
-        if (modalState.type === 'hotel') submitHotelModal();
-        if (modalState.type === 'agency') submitAgencyModal();
-        if (modalState.type === 'event') submitEventModal();
+        Promise.resolve().then(function() {
+          if (modalState.type === 'user') return submitUserModal();
+          if (modalState.type === 'hotel') return submitHotelModal();
+          if (modalState.type === 'agency') return submitAgencyModal();
+          if (modalState.type === 'event') return submitEventModal();
+        }).catch(function(err) {
+          console.error('Modal submit failed', err);
+          showMessage('No fue posible guardar: ' + (err && err.message ? err.message : 'Error'), 'error');
+        });
       });
 
       window.addEventListener('keydown', function(e) {
@@ -1678,6 +2706,41 @@
       document.getElementById('adminUserName').textContent = (session.nombre || '') + ' ' + (session.apellido || '');
       document.getElementById('adminUserRole').textContent = '[' + String(session.role || '').toUpperCase() + ']';
       document.getElementById('adminWelcomeMsg').textContent = 'Bienvenido, ' + (session.nombre || session.username || 'usuario') + '. Administra la plataforma desde este panel.';
+      const badge = document.getElementById('adminHeaderBadge');
+      if (badge) {
+        const mode = localStorage.getItem('pc_supabase_mode_v1') === '1' ? 'Supabase' : 'Local';
+        badge.textContent = String(session.role || 'Acceso') + ' · ' + mode;
+      }
+
+      const sidebar = document.querySelector('.admin-sidebar');
+      const backdrop = document.getElementById('adminSidebarBackdrop');
+      const menuBtn = document.getElementById('adminMobileMenuBtn');
+      const isMobile = function() { return window.matchMedia('(max-width: 768px)').matches; };
+      function closeSidebar() {
+        if (!sidebar) return;
+        sidebar.classList.remove('admin-open');
+        if (backdrop) backdrop.hidden = true;
+      }
+      function openSidebar() {
+        if (!sidebar) return;
+        sidebar.classList.add('admin-open');
+        if (backdrop) backdrop.hidden = false;
+      }
+      if (menuBtn) {
+        menuBtn.addEventListener('click', function() {
+          if (!isMobile()) return;
+          if (sidebar && sidebar.classList.contains('admin-open')) closeSidebar();
+          else openSidebar();
+        });
+      }
+      if (backdrop) {
+        backdrop.addEventListener('click', function() { closeSidebar(); });
+      }
+      window.addEventListener('resize', function() {
+        if (!isMobile()) {
+          closeSidebar();
+        }
+      }, { passive: true });
 
       applyRoleVisibility(session.role);
 
@@ -1687,6 +2750,7 @@
           const section = this.dataset.section || 'dashboard';
           window.location.hash = section;
           activateSection(section);
+          closeSidebar();
         });
       });
 
@@ -1705,5 +2769,6 @@
       activateSection(initialSection);
     });
   </script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 </body>
 </html>

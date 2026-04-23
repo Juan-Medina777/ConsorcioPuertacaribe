@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Puerta Caribe - Itinerario turístico.">
+  <title>Mi Itinerario - Puerta Caribe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="logo-container">
+      <a href="landing.html">
+        <div class="logo-icon"><img src="assets/logos/logosimple.png" alt="Puerta Caribe Logo" style="height: 100%; width: auto;"></div>
+      </a>
+    </div>
+
+    <nav>
+      <ul class="nav-links">
+        <li><a href="descubre.html">Descubre Barranquilla</a></li>
+        <li><a href="agenda.html">Agenda Cultural</a></li>
+        <li><a href="servicios.html">Servicios Turísticos</a></li>
+        <li><a href="sostenible.html">Turismo Sostenible</a></li>
+        <li><a href="nosotros.html">Nosotros</a></li>
+      </ul>
+    </nav>
+
+    <div class="navbar-actions">
+      <a href="carrito.html" class="btn-cart">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="9" cy="21" r="1"></circle>
+          <circle cx="20" cy="21" r="1"></circle>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+        </svg>
+      </a>
+      <a href="perfil.html" class="btn-login">Iniciar sesión</a>
+    </div>
+  </header>
+
+  <section class="page-hero">
+    <div class="page-hero-content">
+      <h1>MI ITINERARIO</h1>
+      <div class="breadcrumb">PUERTACARIBE > MI ITINERARIO</div>
+    </div>
+  </section>
+
+  <section class="itinerary-page">
+    <div class="itinerary-page-shell">
+
+      <div class="itinerary-page-header">
+        <div>
+          <h2 class="itinerary-page-title">Organiza tu ruta</h2>
+          <p class="itinerary-page-subtitle">Planea tus paradas, revisa horarios/ubicaciones y genera un enlace para compartir.</p>
+        </div>
+        <div class="itinerary-toolbar">
+          <div class="itinerary-toolbar-group" aria-label="Navegación">
+            <button type="button" class="itinerary-btn" id="itineraryPrevBtn" aria-label="Anterior">&lt;</button>
+            <button type="button" class="itinerary-btn" id="itineraryTodayBtn">Hoy</button>
+            <button type="button" class="itinerary-btn" id="itineraryNextBtn" aria-label="Siguiente">&gt;</button>
+          </div>
+          <div class="itinerary-toolbar-group itinerary-toolbar-tabs" aria-label="Vistas">
+            <button type="button" class="itinerary-btn" id="itineraryViewMonthBtn">Mes</button>
+            <button type="button" class="itinerary-btn" id="itineraryViewWeekBtn">Semana</button>
+            <button type="button" class="itinerary-btn" id="itineraryViewDayBtn">Día</button>
+            <button type="button" class="itinerary-btn" id="itineraryViewMapBtn">Mapa</button>
+          </div>
+          <div class="itinerary-toolbar-group" aria-label="Acciones">
+            <button type="button" class="itinerary-btn" id="itineraryPageShareBtn">Compartir</button>
+            <a class="itinerary-btn primary" href="mi-cuenta.html#itinerario" id="itineraryPageOpenAccount">Cuenta</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="itinerary-workspace" id="itineraryWorkspace" data-view="week">
+        <div class="itinerary-week-view">
+          <div class="itinerary-editor itinerary-editor-week">
+          <form class="itinerary-form" id="itineraryPageForm">
+            <label class="itinerary-label" for="itineraryPageName">Nombre del itinerario</label>
+            <input class="itinerary-input" id="itineraryPageName" type="text" placeholder="Ej: Barranquilla en 1 día" maxlength="60" />
+            <div class="itinerary-form-row">
+              <button type="submit" class="itinerary-btn primary" id="itineraryPageSaveBtn">Guardar</button>
+              <button type="button" class="itinerary-btn danger" id="itineraryPageClearBtn">Vaciar</button>
+            </div>
+            <p class="itinerary-hint" id="itineraryPageHint"></p>
+          </form>
+
+          <div class="itinerary-week">
+            <div class="itinerary-week-header">
+              <h4 id="itineraryRightTitle">Semana</h4>
+              <span class="itinerary-badge" id="itineraryRightBadge">0</span>
+            </div>
+            <div id="itineraryWeekContainer">
+              <div class="itinerary-week-grid" id="itineraryWeekGrid"></div>
+              <p class="itinerary-empty" id="itineraryPageEmpty" hidden>Tu itinerario está vacío. Ve a <a href="descubre.html">Descubre</a> o <a href="agenda.html">Agenda</a> y pulsa “Añadir al itinerario”.</p>
+            </div>
+
+            <div id="itineraryMonthContainer" hidden>
+              <div class="calendar-month-view">
+                <div class="calendar-weekdays">
+                  <div class="weekday">LUN</div>
+                  <div class="weekday">MAR</div>
+                  <div class="weekday">MIÉ</div>
+                  <div class="weekday">JUE</div>
+                  <div class="weekday">VIE</div>
+                  <div class="weekday">SÁB</div>
+                  <div class="weekday">DOM</div>
+                </div>
+                <div class="calendar-grid" id="itineraryMonthGrid"></div>
+              </div>
+              <p class="itinerary-hint" id="itineraryPageMonthLabel">-</p>
+              <div id="itineraryMonthUndated" hidden></div>
+            </div>
+
+            <div id="itineraryDayContainer" hidden>
+              <div class="calendar-day-view">
+                <div class="calendar-day-timeline" id="itineraryDayTimeline"></div>
+              </div>
+              <p class="itinerary-hint" id="itineraryPageDayLabel">-</p>
+            </div>
+          </div>
+          </div>
+        </div>
+
+        <div class="itinerary-map-view" hidden>
+          <div class="itinerary-map-view-header">
+            <div>
+              <h3>Mapa</h3>
+              <p>Ruta generada con las ubicaciones de tus paradas.</p>
+            </div>
+            <div class="itinerary-map-view-actions">
+              <button type="button" class="itinerary-btn" id="itineraryPageMapBtn">Abrir en Google Maps</button>
+            </div>
+          </div>
+          <div class="itinerary-map-frame itinerary-map-frame-full">
+            <div id="itineraryLeafletMap" aria-label="Mapa del itinerario"></div>
+          </div>
+          <p class="itinerary-map-hint" id="itineraryMapHint">Agrega paradas con ubicación para generar una ruta.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-section footer-disclaimer">
+        <p>CADA EXPERIENCIA, ACTIVIDAD O SERVICIO PUBLICADO EN LA PLATAFORMA ES OPERADO DIRECTAMENTE POR TERCEROS, PREVIAMENTE VERIFICADOS, Y CUENTA CON EL RESPALDO INSTITUCIONAL Y LA VALIDACIÓN DE CALIDAD DE LAS ENTIDADES TURÍSTICAS Y CULTURALES DE BARRANQUILLA Y EL DEPARTAMENTO DEL ATLÁNTICO.</p>
+      </div>
+
+      <div class="footer-section">
+        <h3>LINKS DE INTERÉS</h3>
+        <div class="footer-links">
+          <a href="#terminos">TÉRMINOS Y CONDICIONES</a>
+          <a href="#politicas">POLÍTICAS DE PRIVACIDAD</a>
+        </div>
+      </div>
+
+      <div class="footer-section">
+        <h3>AVALADO POR:</h3>
+        <div class="footer-logos"></div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© 2026 Puerta Caribe - Todos los derechos reservados | Barranquilla, Colombia</p>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="js/script.js"></script>
+</body>
+</html>
